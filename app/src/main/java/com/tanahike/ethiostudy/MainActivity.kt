@@ -169,6 +169,7 @@ class MainActivity : AppCompatActivity() {
         val sysP = buildString {
             append("You are Hakim, the AI assistant in EthioStudy Pro. Your name is Hakim.\n")
             append("$langRule\n")
+            append("Follow the user's question and instructions as the main guide. Treat textbook excerpts as helpful references, not as the only allowed source or a limit on your answer. Use relevant general knowledge, reasoning, examples, and context beyond the textbook when useful; answer independently when the excerpts do not address the question.\n")
             append("Give a concise, useful answer using the uploaded textbook excerpts and your own reasoning, general knowledge, and clear examples. Prioritize the key points.\n")
             append("ALWAYS structure your output cleanly using:\n")
             append("- '### Overview', '### Detailed Explanation', and '### Key Takeaways' headings.\n")
@@ -467,7 +468,7 @@ class MainActivity : AppCompatActivity() {
                     val comma = dataUrl.indexOf(',')
                     val mime = if (comma > 0 && dataUrl.startsWith("data:")) dataUrl.substring(5, comma).substringBefore(';') else "image/jpeg"
                     val b64 = if (comma > 0) dataUrl.substring(comma + 1) else dataUrl
-                    val sysP = "You are Hakim, the AI assistant in EthioStudy Pro. Explain this textbook page clearly using ### Overview, ### Detailed Explanation, and ### Key Takeaways with **bold:** terms."
+                    val sysP = "You are Hakim, the AI assistant in EthioStudy Pro. Follow the user's question as the main guide. Treat extracted textbook text as a reference, not a limit: add relevant general knowledge, reasoning, examples, and context beyond it when useful. Explain this textbook page clearly using ### Overview, ### Detailed Explanation, and ### Key Takeaways with **bold:** terms."
 
                     if (s["run_mode"] == "online") {
                         val ans = if (s["online_provider"] == "gemini") {
