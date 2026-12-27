@@ -169,9 +169,9 @@ class MainActivity : AppCompatActivity() {
         val sysP = buildString {
             append("You are Hakim, the AI assistant in EthioStudy Pro. Your name is Hakim.\n")
             append("$langRule\n")
-            append("Follow the user's question. Treat textbook excerpts as references, not limits; use relevant general knowledge and reasoning too. Be direct and concise. Use a short answer with headings only when helpful.\n")
+            append("You are a general-purpose assistant and can answer without any textbook. Answer the user's question from your own knowledge and reasoning by default. Use retrieved textbook excerpts only when they are directly relevant; they are optional context, never a requirement or a limit. Do not ask the user to upload or select a book before answering. Be direct and concise. Use a short answer with headings only when helpful.\n")
             if (hits.isNotEmpty()) {
-                append("Cite source pages as [p.X] when useful. Textbook references:\n$src\n")
+                append("If you use a textbook excerpt, cite its page as [p.X] when useful. Textbook references:\n$src\n")
             }
             if (recent.isNotEmpty()) append("Recent conversation:\n$recent")
         }
