@@ -597,6 +597,8 @@ const uiTranslations = {
   "Topic":["Topic","ርዕስ","Mata duree","الموضوع","Tema","主题"],
   "Run":["Run","አስኪድ","Kaasi","تشغيل","Ejecutar","运行"],
   "Working...":["Working...","በመሥራት ላይ...","Hojjetamaa jira...","جارٍ العمل...","Procesando...","处理中…"],
+  "Searching textbooks...":["Searching textbooks...","የመማሪያ መጽሐፍትን በመፈለግ ላይ...","Kitaabota barnootaa barbaadaa jira...","جارٍ البحث في الكتب الدراسية...","Buscando en los libros de texto...","正在搜索课本…"],
+  "Hakim is preparing a concise answer...":["Hakim is preparing a concise answer...","ሀኪም አጭር መልስ በማዘጋጀት ላይ ነው...","Hakim deebii gabaabaa qopheessaa jira...","Hakim يُعِد إجابة موجزة...","Hakim está preparando una respuesta breve...","Hakim 正在准备简明回答…"],
   "No books loaded yet.":["No books loaded yet.","እስካሁን ምንም መጽሐፍ አልተጫነም።","Hanga ammaatti kitaabni hin fe'amne.","لم يتم تحميل أي كتب بعد.","Aún no se han cargado libros.","尚未加载书籍。"],
   "Pin answers, quizzes, translations, calculations, or visuals.":["Pin answers, quizzes, translations, calculations, or visuals.","መልሶችን፣ ፈተናዎችን፣ ትርጉሞችን፣ ስሌቶችን ወይም ምስሎችን አስቀምጥ።","Deebii, qormaata, hiikkaa, herrega yookaan mul'ata kuusi.","ثبّت الإجابات والاختبارات والترجمات والحسابات أو الرسوم.","Guarda respuestas, cuestionarios, traducciones, cálculos o elementos visuales.","收藏答案、测验、翻译、计算或可视化内容。"],
   "Ask a question first.":["Ask a question first.","መጀመሪያ ጥያቄ ይጠይቁ።","Jalqaba gaaffii gaafadhu.","اطرح سؤالًا أولًا.","Haz una pregunta primero.","请先提问。"],
@@ -1092,7 +1094,7 @@ window.onNativeEvent = function(ev){
     const img=document.getElementById("camPreview"); img.src=capturedDataUrl; img.style.display="block";
   }
   else if(ev.type==="stream_status"){
-    const st=streamStates[ev.reqId]; if(st && !st.acc) st.bodyEl.innerHTML=`<span style="color:var(--title-blue);font-weight:700;">${escapeHtml(ev.text)}</span><span class="typing-cursor"></span>`;
+    const st=streamStates[ev.reqId]; if(st && !st.acc) st.bodyEl.innerHTML=`<span style="color:var(--title-blue);font-weight:700;">${escapeHtml(uiText(ev.text))}</span><span class="typing-cursor"></span>`;
   }
   else if(ev.type==="stream_token"){
     const st=streamStates[ev.reqId];

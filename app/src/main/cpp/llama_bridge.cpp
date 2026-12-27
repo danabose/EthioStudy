@@ -178,6 +178,7 @@ Java_com_tanahike_ethiostudy_LlamaEngine_nativeGenerate(
 
     const std::vector<std::string> stops = {"<|im_end|>", "<|endoftext|>", "<|im_start|>"};
     std::string pending;
+    std::string output_buffer;
     int generated = 0;
     const int limit = std::min(max_tokens > 0 ? max_tokens : 512, n_ctx - n_prompt - 4);
 
@@ -200,8 +201,10 @@ Java_com_tanahike_ethiostudy_LlamaEngine_nativeGenerate(
                 }
             }
             if (hit_stop) {
-                emit_bytes(env, callback, on_token, pending);
+                output_buffer.append(pending);
                 pending.clear();
+                emit_bytes(env, callback, on_token, output_buffer);
+                output_buffer.clear();
                 break;
             }
             const size_t safe_len = pending.size() > 14 ? pending.size() - 14 : 0;
@@ -211,8 +214,12 @@ Java_com_tanahike_ethiostudy_LlamaEngine_nativeGenerate(
                     --cut;
                 }
                 if (cut > 0) {
-                    emit_bytes(env, callback, on_token, pending.substr(0, cut));
+                    output_buffer.append(pending, 0, cut);
                     pending.erase(0, cut);
+                    if (output_buffer.size() >= 32) {
+                        emit_bytes(env, callback, on_token, output_buffer);
+                        output_buffer.clear();
+                    }
                 }
             }
         }
@@ -222,8 +229,9 @@ Java_com_tanahike_ethiostudy_LlamaEngine_nativeGenerate(
         if (llama_decode(g_ctx, next_batch) != 0) break;
     }
 
-    if (!pending.empty()) {
-        emit_bytes(env, callback, on_token, pending);
+    output_buffer.append(pending);
+    if (!output_buffer.empty()) {
+        emit_bytes(env, callback, on_token, output_buffer);
     }
     llama_sampler_free(smpl);
     return generated;

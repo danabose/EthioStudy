@@ -164,24 +164,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildQaPrompt(lang: String, hits: List<ChunkHit>, question: String): Pair<String, String> {
         val langRule = if (lang.startsWith("Auto")) "Reply in the exact same language the user wrote in." else "You MUST reply clearly in $lang."
-        val recent = chatHistory.takeLast(3).joinToString("\n") { "User: ${it.first}\nAssistant: ${it.second}" }
-        val src = hits.take(4).joinToString("\n\n") { "<source book='${it.bookTitle}' page='${it.pageNum}'>\n${it.content.take(1100)}\n</source>" }
+        val recent = chatHistory.takeLast(1).joinToString("\n") { "User: ${it.first.take(160)}\nAssistant: ${it.second.take(180)}" }
+        val src = hits.take(2).joinToString("\n\n") { "<source book='${it.bookTitle}' page='${it.pageNum}'>\n${it.content.take(550)}\n</source>" }
         val sysP = buildString {
             append("You are Hakim, the AI assistant in EthioStudy Pro. Your name is Hakim.\n")
             append("$langRule\n")
-            append("Follow the user's question and instructions as the main guide. Treat textbook excerpts as helpful references, not as the only allowed source or a limit on your answer. Use relevant general knowledge, reasoning, examples, and context beyond the textbook when useful; answer independently when the excerpts do not address the question.\n")
-            append("Give a concise, useful answer using the uploaded textbook excerpts and your own reasoning, general knowledge, and clear examples. Prioritize the key points.\n")
-            append("ALWAYS structure your output cleanly using:\n")
-            append("- '### Overview', '### Detailed Explanation', and '### Key Takeaways' headings.\n")
-            append("- **bold:** key terms followed by a clear short sentence.\n")
-            append("- Numbered lists (1. 2. 3.) or bullet points (- ).\n")
+            append("Follow the user's question. Treat textbook excerpts as references, not limits; use relevant general knowledge and reasoning too. Be direct and concise. Use a short answer with headings only when helpful.\n")
             if (hits.isNotEmpty()) {
-                append("- Cite [p.X] for facts from <source>, and freely expand beyond the book when helpful.\n")
-                append("Recent:\n$recent\n\n$src")
-            } else {
-                append("- Reason independently and explain thoroughly using your own knowledge and examples.\n")
-                append("Recent:\n$recent")
+                append("Cite source pages as [p.X] when useful. Textbook references:\n$src\n")
             }
+            if (recent.isNotEmpty()) append("Recent conversation:\n$recent")
         }
         return sysP to normalizeQuery(question)
     }
@@ -449,8 +441,9 @@ class MainActivity : AppCompatActivity() {
                     return@Thread
                 }
 
+                emitEvent(JSONObject().put("type", "stream_status").put("reqId", reqId).put("text", "Hakim is preparing a concise answer..."))
                 val t0 = System.nanoTime()
-                val (ans, count) = llama.generateStream(sysP, nq, 320, 0.25f) { tok ->
+                val (ans, count) = llama.generateStream(sysP, nq, 200, 0.25f) { tok ->
                     emitEvent(JSONObject().put("type", "stream_token").put("reqId", reqId).put("text", tok))
                 }
                 val secs = ((System.nanoTime() - t0) / 1e9).coerceAtLeast(0.1)
