@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>EthioStudy Pro</title>
+<style>
+  :root{
+    --bg:#f7f0df;
+    --bg-grid:radial-gradient(rgba(30,28,26,0.06) 1px,transparent 1px),linear-gradient(to right,rgba(168,146,105,0.09) 1px,transparent 1px),linear-gradient(to bottom,rgba(168,146,105,0.09) 1px,transparent 1px);
+    --bg-size:22px 22px,44px 44px,44px 44px;
+    --panel:#fffdf7;--surface:#f2e8cf;--card-bg:#fffdf7;
+    --ink:#1e1c1a;--muted:#524a42;--border:#1e1c1a;--soft-border:rgba(30,28,26,0.22);
+    --shadow:3px 3px 0 #1e1c1a;--shadow-sm:2px 2px 0 #1e1c1a;
+    --header-bg:#f7f0df;--header-ink:#1e1c1a;--sub-ink:#524a42;
+    --accent:#2563eb;--accent-soft:#dae7fd;--accent2:#1f9d55;--accent2-soft:#d5f2df;
+    --accent3:#e89b12;--accent3-soft:#fcecc4;--agent:#7d4cdb;--agent-soft:#ebe1fb;
+    --danger-bg:#fbdad7;--danger-ink:#a61e17;--title-blue:#1d4ed8;--term-blue:#1e3a8a;
+    --user-bubble:#dae7fd;--user-ink:#1e1c1a;--ai-bubble:#fffdf7;--ai-ink:#1e1c1a;--note-bg:#fff9e8;
+    --display-font:"Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    --body-font:"Segoe UI",system-ui,sans-serif;
+    --radius:16px;--radius-sm:10px;--bw:2.2px;
+  }
+  body[data-theme="classic"]{--bg:#f1f5f9;--bg-grid:none;--panel:#fff;--surface:#f8fafc;--card-bg:#fff;--ink:#0f172a;--muted:#64748b;--border:#cbd5e1;--soft-border:#cbd5e1;--shadow:0 2px 10px rgba(15,23,42,.06);--shadow-sm:none;--header-bg:linear-gradient(90deg,#0f172a,#14532d 68%,#92400e);--header-ink:#fff;--sub-ink:#fde68a;--accent:#1d4ed8;--accent-soft:#dbeafe;--accent2:#15803d;--accent2-soft:#dcfce7;--accent3:#d97706;--accent3-soft:#fef3c7;--agent:#7c3aed;--agent-soft:#f3e8ff;--danger-bg:#fee2e2;--danger-ink:#b91c1c;--title-blue:#1d4ed8;--term-blue:#1e40af;--user-bubble:#dbeafe;--user-ink:#0f172a;--ai-bubble:#fff;--ai-ink:#0f172a;--note-bg:#fffbeb;--display-font:"Segoe UI",system-ui,sans-serif;--radius:12px;--radius-sm:8px;--bw:1px;}
+  body[data-theme="instagram"]{--bg:#fafafa;--bg-grid:none;--panel:#fff;--surface:#fafafa;--card-bg:#fff;--ink:#262626;--muted:#737373;--border:#dbdbdb;--soft-border:#dbdbdb;--shadow:0 2px 8px rgba(0,0,0,.04);--shadow-sm:none;--header-bg:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888);--header-ink:#fff;--sub-ink:#fff1f2;--accent:#e1306c;--accent-soft:#fce7f3;--accent2:#833ab4;--accent2-soft:#f3e8ff;--accent3:#f56040;--accent3-soft:#ffedd5;--agent:#833ab4;--agent-soft:#f3e8ff;--danger-bg:#fee2e2;--danger-ink:#b91c1c;--title-blue:#1d4ed8;--term-blue:#1e40af;--user-bubble:#fce7f3;--user-ink:#262626;--ai-bubble:#fff;--ai-ink:#262626;--note-bg:#fff1f2;--display-font:"Segoe UI",system-ui,sans-serif;--radius:12px;--radius-sm:8px;--bw:1px;}
+  body[data-theme="facebook"]{--bg:#f0f2f5;--bg-grid:none;--panel:#fff;--surface:#f0f2f5;--card-bg:#fff;--ink:#050505;--muted:#65676b;--border:#ced0d4;--soft-border:#ced0d4;--shadow:0 2px 8px rgba(0,0,0,.05);--shadow-sm:none;--header-bg:#1877f2;--header-ink:#fff;--sub-ink:#e7f3ff;--accent:#1877f2;--accent-soft:#e7f3ff;--accent2:#42b72a;--accent2-soft:#e6f9e3;--accent3:#1877f2;--accent3-soft:#e7f3ff;--agent:#7c3aed;--agent-soft:#f3e8ff;--danger-bg:#fee2e2;--danger-ink:#b91c1c;--title-blue:#1877f2;--term-blue:#1d4ed8;--user-bubble:#e7f3ff;--user-ink:#050505;--ai-bubble:#fff;--ai-ink:#050505;--note-bg:#e7f3ff;--display-font:"Segoe UI",system-ui,sans-serif;--radius:12px;--radius-sm:8px;--bw:1px;}
+  body[data-theme="onlinedark"]{--bg:#0b1120;--bg-grid:none;--panel:#0f172a;--surface:#1e293b;--card-bg:#111827;--ink:#f1f5f9;--muted:#94a3b8;--border:#334155;--soft-border:#334155;--shadow:0 4px 18px rgba(0,0,0,.35);--shadow-sm:none;--header-bg:linear-gradient(90deg,#020617,#1e3a8a 65%,#0f172a);--header-ink:#f8fafc;--sub-ink:#7dd3fc;--accent:#38bdf8;--accent-soft:#0c4a6e;--accent2:#22c55e;--accent2-soft:#14532d;--accent3:#f59e0b;--accent3-soft:#78350f;--agent:#a78bfa;--agent-soft:#2e1065;--danger-bg:#450a0a;--danger-ink:#fca5a5;--title-blue:#60a5fa;--term-blue:#93c5fd;--user-bubble:#1e3a8a;--user-ink:#f8fafc;--ai-bubble:#111827;--ai-ink:#f1f5f9;--note-bg:#1e293b;--display-font:"Segoe UI",system-ui,sans-serif;--radius:12px;--radius-sm:8px;--bw:1px;}
+  body[data-theme="chatgpt"]{--bg:#212121;--bg-grid:none;--panel:#171717;--surface:#2f2f2f;--card-bg:#1f1f1f;--ink:#ececec;--muted:#9b9b9b;--border:#3a3a3a;--soft-border:#3a3a3a;--shadow:0 4px 16px rgba(0,0,0,.35);--shadow-sm:none;--header-bg:#171717;--header-ink:#ececec;--sub-ink:#10a37f;--accent:#10a37f;--accent-soft:#064e3b;--accent2:#10a37f;--accent2-soft:#064e3b;--accent3:#f59e0b;--accent3-soft:#78350f;--agent:#a78bfa;--agent-soft:#2e1065;--danger-bg:#450a0a;--danger-ink:#fca5a5;--title-blue:#60a5fa;--term-blue:#93c5fd;--user-bubble:#2f2f2f;--user-ink:#ececec;--ai-bubble:#212121;--ai-ink:#ececec;--note-bg:#262626;--display-font:"Segoe UI",system-ui,sans-serif;--radius:12px;--radius-sm:8px;--bw:1px;}
+  body[data-theme="whatsapp"]{--bg:#efeae2;--bg-grid:none;--panel:#fff;--surface:#f0f2f5;--card-bg:#fff;--ink:#111b21;--muted:#54656f;--border:#d1d7db;--soft-border:#d1d7db;--shadow:0 2px 8px rgba(0,0,0,.05);--shadow-sm:none;--header-bg:#075e54;--header-ink:#fff;--sub-ink:#d9fdd3;--accent:#008069;--accent-soft:#d9fdd3;--accent2:#25d366;--accent2-soft:#dcfce7;--accent3:#128c7e;--accent3-soft:#ccfbf1;--agent:#7c3aed;--agent-soft:#f3e8ff;--danger-bg:#fee2e2;--danger-ink:#b91c1c;--title-blue:#1d4ed8;--term-blue:#1e40af;--user-bubble:#d9fdd3;--user-ink:#111b21;--ai-bubble:#fff;--ai-ink:#111b21;--note-bg:#fef9c3;--display-font:"Segoe UI",system-ui,sans-serif;--radius:12px;--radius-sm:8px;--bw:1px;}
+  body[data-theme="youtube"]{--bg:#0f0f0f;--bg-grid:none;--panel:#181818;--surface:#272727;--card-bg:#1f1f1f;--ink:#f1f1f1;--muted:#aaa;--border:#383838;--soft-border:#383838;--shadow:0 4px 16px rgba(0,0,0,.4);--shadow-sm:none;--header-bg:#0f0f0f;--header-ink:#fff;--sub-ink:#ff4e45;--accent:#ff0000;--accent-soft:#450a0a;--accent2:#3ea6ff;--accent2-soft:#0c4a6e;--accent3:#ff0000;--accent3-soft:#450a0a;--agent:#a78bfa;--agent-soft:#2e1065;--danger-bg:#450a0a;--danger-ink:#fca5a5;--title-blue:#60a5fa;--term-blue:#93c5fd;--user-bubble:#272727;--user-ink:#fff;--ai-bubble:#181818;--ai-ink:#f1f1f1;--note-bg:#242424;--display-font:"Segoe UI",system-ui,sans-serif;--radius:12px;--radius-sm:8px;--bw:1px;}
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:var(--display-font);color:var(--ink);background-color:var(--bg);background-image:var(--bg-grid);background-size:var(--bg-size);}
+  body{display:flex;flex-direction:column;}
+
+  .crayon-stripe{height:5px;width:100%;flex-shrink:0;z-index:30;background:repeating-linear-gradient(-45deg,#1f9d55,#1f9d55 14px,#e89b12 14px,#e89b12 28px,#d94136 28px,#d94136 38px);border-bottom:2px solid #1e1c1a;}
+  body:not([data-theme="notebooklm"]) .crayon-stripe{display:none;}
+
+  header{background:var(--header-bg);color:var(--header-ink);padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:var(--bw) solid var(--border);z-index:20;flex-shrink:0;}
+  body[data-theme="notebooklm"] header{border-bottom:none;}
+  .hdr-left{display:flex;align-items:center;gap:7px;min-width:0;}
+  .menu-btn{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--panel);color:var(--ink);border:var(--bw) solid var(--border);border-radius:10px;box-shadow:var(--shadow-sm);flex-shrink:0;}
+  .brand{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--panel);color:var(--ink);border:var(--bw) solid var(--border);box-shadow:var(--shadow-sm);min-width:0;}
+  body:not([data-theme="notebooklm"]) .brand{background:transparent;color:var(--header-ink);border:none;box-shadow:none;padding:0;}
+  .brand-dot{width:9px;height:9px;border-radius:50%;background:var(--accent2);border:1.8px solid #1e1c1a;flex-shrink:0;}
+  .brand h1{margin:0;font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .hdr-right{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+  .pill{font-size:10.3px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--panel);color:var(--ink);border:var(--bw) solid var(--border);box-shadow:var(--shadow-sm);white-space:nowrap;cursor:pointer;}
+  .pill.online{background:#0284c7;color:#fff;} .pill.offline{background:var(--accent2-soft);color:#0f5132;} .pill.agent-on{background:var(--agent-soft);color:var(--ink);}
+
+  /* Left Slide-out Navigation Drawer */
+  .drawer-bg{display:none;position:fixed;inset:0;background:rgba(30,28,26,.42);z-index:70;}
+  .drawer-bg.open{display:block;}
+  .nav-drawer{position:fixed;top:0;bottom:0;left:0;width:min(285px,82vw);background:var(--panel);border-right:var(--bw) solid var(--border);box-shadow:6px 0 0 var(--border);z-index:80;transform:translateX(-110%);transition:transform .22s ease;display:flex;flex-direction:column;padding:12px;}
+  .nav-drawer.open{transform:translateX(0);}
+  .drawer-brand{padding:10px;border:var(--bw) solid var(--border);border-radius:14px;background:var(--accent3-soft);box-shadow:var(--shadow-sm);margin-bottom:12px;}
+  .drawer-brand strong{display:block;font-size:14px;font-weight:900;}
+  .drawer-brand small{font-size:11px;color:var(--muted);font-family:var(--body-font);}
+  .nav-btn{width:100%;text-align:left;padding:12px 13px;margin-bottom:9px;border:var(--bw) solid var(--border);border-radius:13px;background:var(--card-bg);color:var(--ink);font-weight:900;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-sm);}
+  .nav-btn.active{background:var(--accent-soft);border-left:6px solid var(--title-blue);}
+  .nav-btn.sources-btn.active{background:var(--accent2-soft);border-left:6px solid var(--accent2);}
+  .nav-btn.studio-btn.active{background:var(--accent3-soft);border-left:6px solid var(--accent3);}
+  .nav-sub{font-size:10.8px;color:var(--muted);font-weight:700;font-family:var(--body-font);}
+
+  /* Main View Container */
+  .views{flex:1;position:relative;min-height:0;overflow:hidden;display:flex;flex-direction:column;}
+  .view{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;}
+  .view.active{display:flex;}
+
+  /* ChatGPT-style Clean Chat Screen */
+  .chat-scroll{flex:1;overflow-y:auto;padding:12px 12px 16px;display:flex;flex-direction:column;}
+  .welcome-blank{margin:auto 0;padding:20px 14px;text-align:center;max-width:440px;align-self:center;}
+  .welcome-card{background:var(--panel);border:var(--bw) solid var(--border);border-radius:18px;padding:18px 14px;box-shadow:var(--shadow);}
+  .welcome-card h2{margin:0 0 6px;font-size:18px;color:var(--title-blue);}
+  .welcome-card p{margin:0 0 12px;font-size:12.8px;color:var(--muted);font-family:var(--body-font);line-height:1.5;}
+  .welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .welcome-actions button{padding:9px 8px;font-size:12px;}
+
+  .chat-msg{margin-bottom:11px;padding:11px 13px;border-radius:15px;font-size:13.8px;line-height:1.58;font-family:var(--body-font);border:var(--bw) solid var(--border);box-shadow:var(--shadow-sm);word-wrap:break-word;}
+  .chat-msg.user{background:var(--user-bubble);color:var(--user-ink);margin-left:34px;}
+  .chat-msg.ai{background:var(--ai-bubble);color:var(--ai-ink);margin-right:6px;border-left:5px solid var(--title-blue);}
+  .md-body p{margin:0 0 8px;} .md-body p:last-child{margin-bottom:0;}
+  .md-body h2.md-h,.md-body h3.md-h,.md-body h4.md-h{margin:10px 0 6px;font-family:var(--display-font);color:var(--title-blue);font-size:14.5px;font-weight:900;border-bottom:2px dashed var(--soft-border);padding-bottom:3px;}
+  .md-body strong.md-bold{color:var(--term-blue);font-weight:800;}
+  .md-body blockquote{margin:5px 0 9px;padding:8px 10px;border:1.8px solid var(--border);border-left:5px solid var(--accent2);background:var(--accent2-soft);border-radius:9px;font-size:12.5px;}
+  .md-body ul,.md-body ol{margin:4px 0 9px 18px;padding:0;}
+  .cite-inline{background:var(--accent-soft);color:var(--term-blue);border:1.4px solid var(--border);padding:1px 6px;border-radius:99px;font-weight:800;font-size:11px;}
+  .md-body pre{background:#1e1c1a;color:#f8fafc;padding:9px;border-radius:9px;overflow-x:auto;font-size:11.8px;}
+  details.think-box{margin-bottom:8px;border:2px solid var(--agent);background:var(--agent-soft);border-radius:9px;padding:6px 9px;font-size:12px;}
+
+  .visual-card{margin-bottom:11px;border:var(--bw) solid var(--border);border-radius:14px;background:var(--card-bg);overflow:hidden;box-shadow:var(--shadow-sm);}
+  .visual-hdr{padding:8px 10px;background:var(--accent-soft);border-bottom:var(--bw) solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:800;flex-wrap:wrap;}
+  .visual-frame{width:100%;height:300px;border:none;background:#fff;display:block;}
+  .visual-code{display:none;max-height:220px;overflow:auto;margin:0;padding:10px;background:#1e1c1a;color:#86efac;font-size:11px;font-family:Consolas,monospace;white-space:pre-wrap;}
+
+  .tool-card{margin-bottom:8px;padding:9px 10px;border-radius:11px;border:var(--bw) solid var(--border);border-left:5px solid var(--agent);background:var(--agent-soft);font-size:12px;font-family:var(--body-font);}
+  .tool-card pre{margin:5px 0 0;padding:7px;background:var(--card-bg);border:1.4px solid var(--soft-border);border-radius:7px;overflow-x:auto;white-space:pre-wrap;font-size:11.2px;max-height:130px;}
+  .approval-box{margin-bottom:10px;padding:10px;border-radius:11px;border:var(--bw) solid var(--border);border-left:6px solid var(--accent3);background:var(--accent3-soft);font-size:12.4px;font-family:var(--body-font);}
+  .approval-box pre{background:#1e1c1a;color:#f8fafc;padding:7px;border-radius:7px;overflow-x:auto;font-size:11.5px;margin:7px 0;white-space:pre-wrap;}
+
+  .cite-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;}
+  .cite-btn{background:var(--accent-soft);color:var(--term-blue);padding:3px 8px;font-size:10.6px;}
+  .pin-btn{background:var(--accent3-soft);color:#1e1c1a;padding:3px 8px;font-size:10.6px;}
+  .tr-mini-btn{background:var(--agent-soft);color:var(--ink);padding:3px 8px;font-size:10.6px;}
+
+  .chat-footer{position:relative;padding:8px 10px 10px;border-top:var(--bw) solid var(--border);background:var(--surface);flex-shrink:0;}
+  .quick-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none;}
+  .quick-chips::-webkit-scrollbar{display:none;}
+  .chip{background:var(--card-bg);color:var(--ink);border:1.8px solid var(--border);font-size:11px;padding:4px 10px;border-radius:999px;font-weight:800;white-space:nowrap;flex-shrink:0;}
+  .input-row{display:flex;gap:7px;align-items:center;}
+  .plus-btn{width:38px;height:38px;border-radius:50%;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;}
+  .plus-btn.agent-active{background:var(--agent);}
+  .plus-menu{display:none;position:absolute;bottom:64px;left:10px;width:270px;z-index:65;background:var(--card-bg);border:var(--bw) solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:6px;}
+  .plus-item{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:9px 10px;border-radius:9px;background:transparent;color:var(--ink);font-size:12px;font-weight:800;border:none;box-shadow:none;}
+
+  /* Shared Page Scroll Views (Sources, Studio, Settings) */
+  .page-hdr{padding:10px 12px;background:var(--surface);border-bottom:var(--bw) solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;}
+  .page-hdr strong{font-size:13.5px;text-transform:uppercase;}
+  .page-body{flex:1;overflow-y:auto;padding:12px;}
+  .box{border:var(--bw) solid var(--border);border-radius:13px;padding:11px;background:var(--card-bg);margin-bottom:11px;font-size:12.5px;box-shadow:var(--shadow-sm);}
+
+  button{font-family:var(--display-font);border:var(--bw) solid var(--border);border-radius:var(--radius-sm);padding:6px 11px;font-weight:800;font-size:12px;cursor:pointer;background:var(--accent);color:#fff;box-shadow:var(--shadow-sm);}
+  button:active:not(:disabled){transform:translate(2px,2px);box-shadow:none;}
+  button:disabled{opacity:.7;cursor:default;}
+  button.green{background:var(--accent2);} button.gold{background:var(--accent3);color:#1e1c1a;} button.purple{background:var(--agent);}
+  button.ghost{background:var(--card-bg);color:var(--ink);}
+  button.danger{background:var(--danger-bg);color:var(--danger-ink);padding:4px 8px;font-size:11px;}
+  button.copy-btn{background:var(--panel);color:var(--ink);border:1.8px solid var(--border);padding:3px 8px;font-size:10.6px;border-radius:7px;}
+
+  input[type="text"],input[type="password"],select,textarea{width:100%;padding:8px 10px;border:var(--bw) solid var(--border);border-radius:var(--radius-sm);font-family:var(--body-font);font-size:13px;background:var(--card-bg);color:var(--ink);outline:none;resize:vertical;}
+
+  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .mode-tab{padding:8px;border-radius:10px;font-weight:900;background:var(--surface);color:var(--muted);}
+  .mode-tab.active{background:var(--accent);color:#fff;}
+
+  .model-card-btn{width:100%;text-align:left;display:flex;flex-direction:column;gap:4px;padding:10px 11px;margin-bottom:8px;border:var(--bw) solid var(--border);border-radius:12px;background:var(--card-bg);color:var(--ink);box-shadow:var(--shadow-sm);font-family:var(--body-font);}
+  .model-card-btn.nllb{border-top:5px solid var(--agent);background:var(--agent-soft);}
+  .model-card-btn.ocr{border-top:5px solid var(--accent3);background:var(--accent3-soft);}
+  .model-card-btn.t-fast{border-top:5px solid var(--accent2);} .model-card-btn.t-think{border-top:5px solid var(--agent);} .model-card-btn.t-bal{border-top:5px solid var(--accent);} .model-card-btn.t-pro{border-top:5px solid var(--accent3);}
+  .model-card-btn.is-active{background:var(--accent2-soft);} .model-card-btn.is-dl{background:var(--accent3-soft);}
+  .mc-title{font-family:var(--display-font);font-weight:900;font-size:12.2px;display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;}
+  .mc-sub{font-size:11px;color:var(--muted);} .mc-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;margin-top:2px;font-size:10.8px;font-weight:800;}
+  .mc-badge{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900;border:1.6px solid var(--border);background:var(--panel);color:var(--ink);white-space:nowrap;}
+  .mc-badge.active{background:var(--accent2);color:#fff;} .mc-badge.ready{background:var(--accent-soft);color:var(--term-blue);} .mc-badge.get{background:var(--accent3-soft);color:#1e1c1a;} .mc-badge.wait{background:var(--accent3);color:#1e1c1a;}
+  .dl-bar{height:8px;width:100%;border:1.6px solid var(--border);border-radius:99px;background:var(--surface);overflow:hidden;margin-top:4px;}
+  .dl-bar>div{height:100%;background:var(--accent2);width:0%;transition:width .25s ease;}
+
+  .source-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:var(--bw) solid var(--border);border-radius:10px;margin-bottom:7px;background:var(--card-bg);font-size:12.5px;box-shadow:2px 2px 0 var(--border);font-family:var(--body-font);}
+  .source-item label{flex:1;word-break:break-word;} .source-item small{display:block;color:var(--muted);font-size:11px;}
+
+  .studio-top{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px;}
+  .studio-bottom{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .note-card{border:var(--bw) solid var(--border);border-left:5px solid var(--title-blue);border-radius:12px;padding:10px;margin-bottom:9px;background:var(--note-bg);font-size:12.5px;font-family:var(--body-font);box-shadow:var(--shadow-sm);}
+  .calc-box,.tr-box{display:none;border:var(--bw) solid var(--border);border-radius:12px;padding:10px;background:var(--card-bg);margin-bottom:10px;box-shadow:var(--shadow-sm);}
+  .calc-box.open,.tr-box.open{display:block;} .tr-box{border-top:5px solid var(--agent);}
+  .tr-out{margin-top:8px;padding:8px 10px;border:1.8px solid var(--border);border-radius:9px;background:var(--agent-soft);font-size:12.5px;line-height:1.5;font-family:var(--body-font);min-height:42px;}
+  .calc-disp{width:100%;padding:8px;font-family:Consolas,monospace;font-size:15px;font-weight:700;text-align:right;border:var(--bw) solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);margin-bottom:4px;}
+  .calc-res{text-align:right;font-size:12.5px;color:var(--accent2);font-weight:800;min-height:18px;margin-bottom:6px;font-family:var(--body-font);}
+  .calc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+  .calc-grid button{padding:8px 2px;font-size:11.5px;border-radius:8px;background:var(--surface);color:var(--ink);}
+  .calc-grid button.op{background:var(--accent-soft);} .calc-grid button.eq{background:var(--accent2);color:#fff;}
+
+  .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+  .theme-btn{padding:10px;border-radius:10px;border:var(--bw) solid var(--border);background:var(--card-bg);color:var(--ink);text-align:left;font-size:12px;}
+  .theme-btn.active{background:var(--accent2-soft);}
+
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(30,28,26,.55);align-items:center;justify-content:center;z-index:95;padding:12px;}
+  .modal{background:var(--panel);color:var(--ink);width:100%;max-width:520px;max-height:86vh;border-radius:16px;border:var(--bw) solid var(--border);box-shadow:5px 5px 0 var(--border);display:flex;flex-direction:column;overflow:hidden;}
+  .modal-hdr{padding:10px 14px;background:var(--accent3-soft);display:flex;justify-content:space-between;align-items:center;font-weight:900;border-bottom:var(--bw) solid var(--border);}
+  .modal-body{padding:14px;overflow-y:auto;font-size:13px;font-family:var(--body-font);}
+
+  .toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#1e1c1a;color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;z-index:110;display:none;max-width:90vw;text-align:center;}
+  .typing-cursor{display:inline-block;width:7px;height:14px;background:var(--title-blue);vertical-align:middle;margin-left:2px;animation:blink .8s infinite;}
+  @keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+</style>
+</head>
+<body data-theme="notebooklm">
+<div class="crayon-stripe"></div>
+
+<header>
+  <div class="hdr-left">
+    <button class="menu-btn" onclick="openNavDrawer()" aria-label="Menu">&#9776;</button>
+    <div class="brand" onclick="switchView('chat')">
+      <span class="brand-dot"></span>
+      <h1>EthioStudy Pro</h1>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="pill offline" id="modeBadge" onclick="switchView('sources')">OFFLINE</span>
+    <span class="pill agent-on" id="agentPill" onclick="toggleAgentic()">Agent: ON</span>
+  </div>
+</header>
+
+<div class="drawer-bg" id="drawerBg" onclick="closeNavDrawer()"></div>
+<aside class="nav-drawer" id="navDrawer">
+  <div class="drawer-brand">
+    <strong>EthioStudy Pro</strong>
+    <small>Daniel Aschalew • Tanahike School</small>
+  </div>
+  <button class="nav-btn active" id="nav-chat" onclick="switchView('chat')">
+    <span>Chat</span><span class="nav-sub" id="pagesDrawerBadge">0 Pages</span>
+  </button>
+  <button class="nav-btn sources-btn" id="nav-sources" onclick="switchView('sources')">
+    <span>Sources &amp; Models</span><span class="nav-sub">Hakim • NLLB • OCR • PDF</span>
+  </button>
+  <button class="nav-btn studio-btn" id="nav-studio" onclick="switchView('studio')">
+    <span>Studio &amp; Notes</span><span class="nav-sub">Quiz • Visual • Calc • Translate</span>
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="switchView('settings')">
+    <span>Settings</span><span class="nav-sub">8 Themes • API Keys</span>
+  </button>
+  <div style="margin-top:auto;display:flex;gap:8px;">
+    <button class="ghost" style="flex:1;" onclick="clearChat();closeNavDrawer()">Clear Chat</button>
+    <button class="gold" onclick="closeNavDrawer()">Close</button>
+  </div>
+</aside>
+
+<main class="views">
+  <!-- 1. CLEAN CHATGPT-STYLE CHAT VIEW -->
+  <section class="view active" id="view-chat">
+    <div class="chat-scroll" id="chatBox">
+      <div class="welcome-blank" id="welcomeBlank">
+        <div class="welcome-card">
+          <h2>Selam! Ready to Study?</h2>
+          <p>Ask any question below, or tap the <strong>&#9776;</strong> menu on the left for <strong>Sources &amp; Models</strong> and <strong>Studio</strong>.</p>
+          <div class="welcome-actions">
+            <button class="green" onclick="openVisionModal()">Scan Book</button>
+            <button class="purple" onclick="openTranslatorPanel()">Translate</button>
+            <button class="gold" onclick="switchView('sources')">Models &amp; PDFs</button>
+            <button class="ghost" onclick="switchView('studio')">Studio Tools</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-footer">
+      <div class="plus-menu" id="plusMenu">
+        <button class="plus-item" onclick="closePlusMenu();openVisionModal()"><span>Scan Book (Camera / Photo)</span><small>OCR</small></button>
+        <button class="plus-item" onclick="closePlusMenu();EthioNative.pickLocalFile('book')"><span>Upload PDF / Notes</span><small>File</small></button>
+        <button class="plus-item" onclick="closePlusMenu();openPromptModal('Visual HTML Topic','Bohr atomic model diagram',generateVisualInChat)"><span>Generate Visual HTML/JS</span><small>Chart</small></button>
+        <button class="plus-item" onclick="closePlusMenu();openTranslatorPanel()"><span>Manual Translator (NLLB)</span><small>NLLB</small></button>
+        <button class="plus-item" onclick="closePlusMenu();openCalcPanel()"><span>Scientific Calculator</span><small>Calc</small></button>
+        <button class="plus-item" onclick="toggleAgenticFromMenu()"><span>Agentic Mode</span><span id="plusAgentBadge" style="color:var(--agent);font-weight:900;">ON</span></button>
+        <button class="plus-item" onclick="quickAsk('/files')"><span>Workspace Files</span><small>/files</small></button>
+      </div>
+      <div class="quick-chips">
+        <button class="chip" onclick="openVisionModal()">Scan Book</button>
+        <button class="chip" onclick="openTranslatorPanel()">Translate</button>
+        <button class="chip" onclick="openPromptModal('Visual HTML Topic','Bohr atomic model diagram',generateVisualInChat)">Visual HTML</button>
+        <button class="chip" onclick="quickAsk('Search YouTube for Ethiopian Grade 12 Biology photosynthesis')">YouTube</button>
+        <button class="chip" onclick="quickAsk('/files')">Files</button>
+      </div>
+      <div class="input-row">
+        <button class="plus-btn agent-active" id="plusBtn" onclick="togglePlusMenu()">+</button>
+        <input type="text" id="questionInput" placeholder="Ask EthioStudy anything..." onkeydown="if(event.key==='Enter') sendQuestion()"/>
+        <button onclick="onSendOrStop()" id="askBtn">Send</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SOURCES & MODELS VIEW -->
+  <section class="view" id="view-sources">
+    <div class="page-hdr">
+      <strong>Sources &amp; Models</strong>
+      <button class="ghost" onclick="switchView('chat')">Back to Chat</button>
+    </div>
+    <div class="page-body">
+      <div class="box">
+        <div class="mode-tabs">
+          <button class="mode-tab active" id="tabOffline" onclick="setRunMode('offline')">Offline AI</button>
+          <button class="mode-tab" id="tabOnline" onclick="setRunMode('online')">Online Cloud AI</button>
+        </div>
+
+        <button class="model-card-btn nllb" id="trCardBtn" onclick="clickLanguageBridge()">
+          <div class="mc-title"><span>NLLB-200-distilled-600M (ONNX)</span><span class="mc-badge" id="trBadge">Checking</span></div>
+          <div class="mc-sub">Offline Language Bridge (Amharic, Oromo, Tigrigna, Somali &lt;-&gt; EN)</div>
+          <div class="mc-foot"><span id="trStatus" style="color:var(--muted);">Checking...</span><span>628 MB INT8</span></div>
+          <div class="dl-bar" id="trBarWrap" style="display:none;"><div id="trBar"></div></div>
+        </button>
+
+        <button class="model-card-btn ocr" id="ocrCardBtn" onclick="clickRapidOcr()">
+          <div class="mc-title"><span>RapidOCR Scanner (ONNX)</span><span class="mc-badge" id="ocrBadge">Checking</span></div>
+          <div class="mc-sub">Offline Textbook Photo Detector + Recognizer (PP-OCR ONNX)</div>
+          <div class="mc-foot"><span id="ocrStatus" style="color:var(--muted);">Checking...</span><span>~10 MB ONNX</span></div>
+          <div class="dl-bar" id="ocrBarWrap" style="display:none;"><div id="ocrBar"></div></div>
+        </button>
+
+        <div id="offlinePanel" style="margin-top:10px;">
+          <strong style="font-size:12px;display:block;margin-bottom:6px;">4 Local Hakim Models (Tap Card)</strong>
+          <div id="modelsList">Loading...</div>
+          <div id="modelErr" style="color:var(--danger-ink);font-size:11.5px;margin-top:4px;font-family:var(--body-font);"></div>
+        </div>
+
+        <div id="onlinePanel" style="display:none;margin-top:10px;">
+          <select id="onlineProvider" onchange="saveOnlineOptions()">
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+          </select>
+          <div id="geminiModelRow" style="margin-top:7px;">
+            <select id="geminiModel" onchange="saveOnlineOptions()">
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            </select>
+          </div>
+          <div id="openaiModelRow" style="display:none;margin-top:7px;">
+            <select id="openaiModel" onchange="saveOnlineOptions()">
+              <option value="gpt-6-luna">gpt-6-luna</option>
+              <option value="gpt-6.1-sol">gpt-6.1-sol</option>
+              <option value="gpt-6.3-astra">gpt-6.3-astra</option>
+            </select>
+          </div>
+          <button class="ghost" style="width:100%;margin-top:8px;" onclick="switchView('settings')">API Keys in Settings</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <strong style="display:block;margin-bottom:8px;">Add Textbooks &amp; Notes</strong>
+        <button class="green" style="width:100%;margin-bottom:8px;" onclick="EthioNative.pickLocalFile('book')">Upload PDF / TXT / MD from Phone</button>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="urlInput" placeholder="Paste textbook PDF link..."/>
+          <button onclick="uploadUrl()">Fetch</button>
+        </div>
+      </div>
+
+      <div id="sourcesList"></div>
+    </div>
+  </section>
+
+  <!-- 3. STUDIO & NOTES VIEW -->
+  <section class="view" id="view-studio">
+    <div class="page-hdr">
+      <strong>Studio &amp; Notes</strong>
+      <div style="display:flex;gap:6px;">
+        <button class="ghost" onclick="exportNotes()">Export .md</button>
+        <button class="ghost" onclick="switchView('chat')">Chat</button>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="box">
+        <input type="text" id="quizTopic" placeholder="Topic (e.g. photosynthesis)" style="margin-bottom:8px;"/>
+        <div class="studio-top">
+          <button class="gold" onclick="makeQuiz()">Quiz</button>
+          <button class="purple" onclick="generateStudioVisual()">Visual</button>
+          <button class="green" onclick="makeStudyGuide()">Guide</button>
+        </div>
+        <div class="studio-bottom">
+          <button class="ghost" onclick="toggleCalc()">Calculator</button>
+          <button class="purple" onclick="toggleTranslateBox()">Translate</button>
+        </div>
+      </div>
+
+      <div class="tr-box" id="translateBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:12px;color:var(--agent);">Manual Translator (NLLB-200)</strong>
+          <button class="copy-btn" onclick="fillLastAiForTranslate()">Last Reply</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <select id="trSrcLang" style="font-size:11.5px;padding:6px;">
+            <option value="English">From: English</option>
+            <option value="Amharic (አማርኛ)">From: Amharic</option>
+            <option value="Afaan Oromo">From: Afaan Oromo</option>
+            <option value="Tigrigna (ትግርኛ)">From: Tigrigna</option>
+            <option value="Somali (Af-Soomaali)">From: Somali</option>
+          </select>
+          <select id="trDstLang" style="font-size:11.5px;padding:6px;">
+            <option value="Amharic (አማርኛ)">To: Amharic</option>
+            <option value="Afaan Oromo">To: Afaan Oromo</option>
+            <option value="Tigrigna (ትግርኛ)">To: Tigrigna</option>
+            <option value="Somali (Af-Soomaali)">To: Somali</option>
+            <option value="English">To: English</option>
+            <option value="Arabic">To: Arabic</option>
+            <option value="French">To: French</option>
+            <option value="Swahili">To: Swahili</option>
+            <option value="Spanish">To: Spanish</option>
+          </select>
+        </div>
+        <textarea id="trInput" rows="3" placeholder="Paste or type text to translate..."></textarea>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="purple" id="trRunBtn" style="flex:1;" onclick="runManualTranslate()">Translate Now</button>
+          <button class="ghost" onclick="document.getElementById('trInput').value='';document.getElementById('trOutput').innerHTML='Result appears here...';">Clear</button>
+        </div>
+        <div class="tr-out md-body" id="trOutput">Result appears here...</div>
+        <div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end;">
+          <button class="copy-btn" onclick="copyText(lastTranslatedText,this)">Copy</button>
+          <button class="pin-btn" onclick="pinTranslation()">+ Pin</button>
+        </div>
+      </div>
+
+      <div class="calc-box" id="calcBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <strong style="font-size:12px;color:var(--title-blue);">Scientific Calculator</strong>
+          <div style="display:flex;gap:5px;">
+            <button class="copy-btn" id="degBtn" onclick="toggleDeg()">DEG</button>
+            <button class="copy-btn" onclick="pinCalcToNotes()">+ Pin</button>
+          </div>
+        </div>
+        <input type="text" class="calc-disp" id="calcInput" placeholder="0" onkeydown="if(event.key==='Enter') computeCalc()"/>
+        <div class="calc-res" id="calcRes"></div>
+        <div class="calc-grid">
+          <button onclick="cAdd('sin(')">sin</button><button onclick="cAdd('cos(')">cos</button><button onclick="cAdd('tan(')">tan</button><button onclick="cAdd('log(')">log</button><button onclick="cAdd('ln(')">ln</button>
+          <button onclick="cAdd('asin(')">sin-1</button><button onclick="cAdd('acos(')">cos-1</button><button onclick="cAdd('atan(')">tan-1</button><button onclick="cAdd('√(')">sqrt</button><button onclick="cAdd('^')">x^y</button>
+          <button onclick="cAdd('(')">(</button><button onclick="cAdd(')')">)</button><button onclick="cAdd('PI')">pi</button><button onclick="cAdd('E')">e</button><button onclick="cAdd('!')">n!</button>
+          <button onclick="cAdd('7')">7</button><button onclick="cAdd('8')">8</button><button onclick="cAdd('9')">9</button><button onclick="cBack()" class="op">DEL</button><button onclick="cClear()" class="danger">C</button>
+          <button onclick="cAdd('4')">4</button><button onclick="cAdd('5')">5</button><button onclick="cAdd('6')">6</button><button onclick="cAdd('×')" class="op">*</button><button onclick="cAdd('÷')" class="op">/</button>
+          <button onclick="cAdd('1')">1</button><button onclick="cAdd('2')">2</button><button onclick="cAdd('3')">3</button><button onclick="cAdd('+')" class="op">+</button><button onclick="cAdd('-')" class="op">-</button>
+          <button onclick="cAdd('0')">0</button><button onclick="cAdd('.')">.</button><button onclick="cAdd('%')">%</button><button onclick="cAdd('^2')">x^2</button><button onclick="computeCalc()" class="eq">=</button>
+        </div>
+      </div>
+
+      <div id="notesList"></div>
+    </div>
+  </section>
+
+  <!-- 4. SETTINGS VIEW -->
+  <section class="view" id="view-settings">
+    <div class="page-hdr">
+      <strong>Settings</strong>
+      <button class="ghost" onclick="switchView('chat')">Back to Chat</button>
+    </div>
+    <div class="page-body">
+      <div class="box">
+        <strong>1. App Theme (Offline &amp; Custom)</strong>
+        <div class="theme-grid">
+          <button class="theme-btn" data-t="notebooklm" onclick="setTheme('notebooklm',true)">Crayon Sketchbook</button>
+          <button class="theme-btn" data-t="classic" onclick="setTheme('classic',true)">EthioStudy</button>
+          <button class="theme-btn" data-t="instagram" onclick="setTheme('instagram',true)">Instagram</button>
+          <button class="theme-btn" data-t="facebook" onclick="setTheme('facebook',true)">Facebook</button>
+          <button class="theme-btn" data-t="onlinedark" onclick="setTheme('onlinedark',true)">Online Dark</button>
+          <button class="theme-btn" data-t="chatgpt" onclick="setTheme('chatgpt',true)">ChatGPT Dark</button>
+          <button class="theme-btn" data-t="whatsapp" onclick="setTheme('whatsapp',true)">WhatsApp</button>
+          <button class="theme-btn" data-t="youtube" onclick="setTheme('youtube',true)">YouTube Dark</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <strong>2. Cloud API Keys (Stored Locally)</strong>
+        <input type="password" id="geminiKeyInput" placeholder="Google Gemini API key (AIza...)..." style="margin-top:8px;"/>
+        <input type="password" id="openaiKeyInput" placeholder="OpenAI API key (sk-...)..." style="margin-top:8px;"/>
+        <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center;">
+          <button onclick="saveApiKeys()">Save Keys</button>
+          <button class="green" onclick="EthioNative.pickLocalFile('apikey')">Upload Key File</button>
+          <span id="keyStatus" style="font-size:11.5px;color:var(--muted);"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Book Scanner Modal -->
+<div class="modal-bg" id="visionModal" onclick="if(event.target===this) closeVisionModal()">
+  <div class="modal">
+    <div class="modal-hdr"><span>Scan Physical Book</span><button class="ghost" onclick="closeVisionModal()">Close</button></div>
+    <div class="modal-body">
+      <p style="margin-top:0;color:var(--muted);">Offline uses RapidOCR ONNX (or ML Kit fallback) + Hakim. Online uses Gemini/OpenAI Vision directly.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <button onclick="EthioNative.launchCamera()">Take Photo</button>
+        <button class="purple" onclick="EthioNative.pickBookPhoto()">Pick from Gallery</button>
+      </div>
+      <img id="camPreview" style="display:none;width:100%;max-height:220px;object-fit:contain;border:2px solid var(--border);border-radius:10px;margin-top:6px;"/>
+      <input type="text" id="visionPrompt" value="Read this textbook page carefully and explain the main ideas step by step." style="margin-top:8px;"/>
+      <button class="green" style="width:100%;margin-top:8px;" onclick="sendVision()">Analyze Book Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Preview / Visual Fullscreen Modal -->
+<div class="modal-bg" id="pageModal" onclick="if(event.target===this) closePageModal()">
+  <div class="modal">
+    <div class="modal-hdr"><span id="modalTitle">Preview</span><button class="ghost" onclick="closePageModal()">Close</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Clean Prompt Modal -->
+<div class="modal-bg" id="promptModal" onclick="if(event.target===this) closePromptModal()">
+  <div class="modal">
+    <div class="modal-hdr"><span id="promptTitle">Topic</span><button class="ghost" onclick="closePromptModal()">Close</button></div>
+    <div class="modal-body">
+      <input type="text" id="promptInput"/>
+      <button class="purple" style="width:100%;margin-top:10px;" onclick="submitPromptModal()">Run</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+let APP_SETTINGS = {}, currentView = "chat", calcDeg = true, lastCalcExpr = "", lastCalcAns = "";
+let lastAiAnswer = "", lastTranslatedText = "", capturedDataUrl = "";
+let trReady = false, trBusy = false, ocrReady = false, ocrBusy = false;
+let isGenerating = false, reqCounter = 0, promptCallback = null;
+const streamStates = {}, visionStates = {}, visualStates = {}, agentStates = {}, translateStates = {};
+
+const BT = String.fromCharCode(96);
+const RE_CB = new RegExp(BT+BT+BT+"([\\s\\S]*?)"+BT+BT+BT,"g");
+const RE_IC = new RegExp(BT+"([^"+BT+"]+)"+BT,"g");
+
+function nextReqId(prefix){ return prefix + "_" + (++reqCounter) + "_" + Date.now(); }
+function showToast(msg){ const t=document.getElementById("toastEl"); t.textContent=msg; t.style.display="block"; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display="none",2600); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function hideWelcome(){ const w=document.getElementById("welcomeBlank"); if(w) w.style.display="none"; }
+
+function openNavDrawer(){ document.getElementById("navDrawer").classList.add("open"); document.getElementById("drawerBg").classList.add("open"); }
+function closeNavDrawer(){ document.getElementById("navDrawer").classList.remove("open"); document.getElementById("drawerBg").classList.remove("open"); }
+
+function switchView(v){
+  currentView = v;
+  closeNavDrawer();
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  document.getElementById("view-"+v).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  const nb = document.getElementById("nav-"+v);
+  if(nb) nb.classList.add("active");
+  if(v==="sources") refreshModelsAndStatus();
+  if(v==="studio") loadNotes();
+}
+
+window.handleAndroidBack = function(){
+  if(document.getElementById("visionModal").style.display==="flex"){ closeVisionModal(); return; }
+  if(document.getElementById("pageModal").style.display==="flex"){ closePageModal(); return; }
+  if(document.getElementById("promptModal").style.display==="flex"){ closePromptModal(); return; }
+  if(document.getElementById("navDrawer").classList.contains("open")){ closeNavDrawer(); return; }
+  if(currentView !== "chat"){ switchView("chat"); return; }
+};
+
+function copyText(text, btn){
+  if(!text) return;
+  EthioNative.copyToClipboard(text);
+  if(btn){ const o=btn.textContent; btn.textContent="Copied"; setTimeout(()=>btn.textContent=o,1100); }
+  else showToast("Copied!");
+}
+function makeCopyBtn(text, label="Copy"){
+  const b=document.createElement("button"); b.className="copy-btn"; b.textContent=label; b.onclick=()=>copyText(text,b); return b;
+}
+
+function renderMarkdown(raw){
+  let src=String(raw||""), thinkHtml="";
+  const tm=src.match(/<think>([\s\S]*?)<\/think>/i);
+  if(tm){
+    thinkHtml='<details class="think-box"><summary>Thinking Process</summary><div>'+escapeHtml(tm[1].trim()).replace(/\n/g,"<br/>")+'</div></details>';
+    src=src.replace(tm[0],"").trim();
+  }
+  let s=escapeHtml(src)
+    .replace(RE_CB,(_,c)=>"<pre><code>"+c.trim()+"</code></pre>")
+    .replace(/^####\s+(.+)$/gm,'<h4 class="md-h">$1</h4>')
+    .replace(/^###\s+(.+)$/gm,'<h3 class="md-h">$1</h3>')
+    .replace(/^##\s+(.+)$/gm,'<h2 class="md-h">$1</h2>')
+    .replace(/^&gt;\s*(.+)$/gm,"<blockquote>$1</blockquote>")
+    .replace(/\*\*(.+?)\*\*/g,'<strong class="md-bold">$1</strong>')
+    .replace(/\*([^*\n]+)\*/g,"<em>$1</em>")
+    .replace(RE_IC,"<code>$1</code>")
+    .replace(/(\[[^\]]*p\.\d+[^\]]*\])/gi,'<span class="cite-inline">$1</span>')
+    .replace(/^\s*[-*•]\s+(.+)$/gm,"<li class='u'>$1</li>")
+    .replace(/^\s*\d+\.\s+(.+)$/gm,"<li class='o'>$1</li>")
+    .replace(/(<li class='u'>.*<\/li>\n?)+/g,m=>"<ul>"+m+"</ul>")
+    .replace(/(<li class='o'>.*<\/li>\n?)+/g,m=>"<ol>"+m+"</ol>")
+    .replace(/\n\n+/g,"</p><p>");
+  return thinkHtml+("<p>"+s.replace(/\n/g,"<br/>")+"</p>").replace(/<p>\s*<\/p>/g,"").replace(/<p>(<h[234]|<ul|<ol|<blockquote|<pre)/g,"$1").replace(/(<\/h[234]>|<\/ul>|<\/ol>|<\/blockquote>|<\/pre>)<\/p>/g,"$1");
+}
+
+function openPromptModal(title, defVal, cb){
+  document.getElementById("promptTitle").textContent = title;
+  const inp = document.getElementById("promptInput");
+  inp.value = defVal || "";
+  promptCallback = cb;
+  document.getElementById("promptModal").style.display = "flex";
+  setTimeout(()=>inp.focus(), 60);
+}
+function closePromptModal(){ document.getElementById("promptModal").style.display = "none"; promptCallback = null; }
+function submitPromptModal(){ const v=document.getElementById("promptInput").value.trim(), cb=promptCallback; closePromptModal(); if(v && cb) cb(v); }
+
+function openVisionModal(){ document.getElementById("visionModal").style.display="flex"; }
+function closeVisionModal(){ document.getElementById("visionModal").style.display="none"; }
+function sendVision(){
+  if(!capturedDataUrl){ showToast("Take or pick a book photo first."); return; }
+  const q=document.getElementById("visionPrompt").value.trim()||"Explain this textbook page.";
+  closeVisionModal(); hideWelcome();
+  appendMsg("user","[Book Photo] "+q);
+  const w=appendMsg("ai","Scanning and analyzing book page...");
+  const reqId=nextReqId("vis");
+  visionStates[reqId]={waitEl:w, q};
+  EthioNative.askVision(reqId, capturedDataUrl, q);
+}
+
+function openTranslatorPanel(){ switchView("studio"); document.getElementById("translateBox").classList.add("open"); }
+function toggleTranslateBox(){ document.getElementById("translateBox").classList.toggle("open"); }
+function openCalcPanel(){ switchView("studio"); document.getElementById("calcBox").classList.add("open"); }
+function toggleCalc(){ document.getElementById("calcBox").classList.toggle("open"); }
+function fillLastAiForTranslate(){ if(!lastAiAnswer){ showToast("Ask a question first."); return; } document.getElementById("trInput").value=lastAiAnswer; }
+function translateTextInStudio(text){ openTranslatorPanel(); document.getElementById("trInput").value=text; runManualTranslate(); }
+
+function runManualTranslate(){
+  const text=document.getElementById("trInput").value.trim(), src=document.getElementById("trSrcLang").value, dst=document.getElementById("trDstLang").value;
+  const outEl=document.getElementById("trOutput"), btn=document.getElementById("trRunBtn");
+  if(!text){ outEl.textContent="Type or paste text above first."; return; }
+  btn.disabled=true; btn.textContent="Translating..."; outEl.innerHTML="<em>Translating...</em>";
+  const reqId=nextReqId("tr");
+  translateStates[reqId]={btn, outEl};
+  EthioNative.translateText(reqId, text, src, dst);
+}
+function pinTranslation(){ if(lastTranslatedText){ EthioNative.addNote("Translation ("+document.getElementById("trDstLang").value+")", lastTranslatedText, "text"); loadNotes(); showToast("Pinned!"); } }
+
+function toggleDeg(){ calcDeg=!calcDeg; document.getElementById("degBtn").textContent=calcDeg?"DEG":"RAD"; if(document.getElementById("calcInput").value.trim()) computeCalc(); }
+function cAdd(v){ const i=document.getElementById("calcInput"); i.value+=v; }
+function cBack(){ const i=document.getElementById("calcInput"); i.value=i.value.slice(0,-1); }
+function cClear(){ document.getElementById("calcInput").value=""; document.getElementById("calcRes").textContent=""; }
+function computeCalc(){
+  const raw=document.getElementById("calcInput").value.trim(), rEl=document.getElementById("calcRes"); if(!raw) return;
+  try{
+    const expr=raw.replace(/×/g,"*").replace(/÷/g,"/").replace(/\^/g,"**").replace(/√\(/g,"sqrt(").replace(/(\d+(?:\.\d+)?)!/g,"fact($1)").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
+    const ids=expr.match(/[A-Za-z_]+/g)||[], ok=new Set(["sin","cos","tan","asin","acos","atan","log","ln","sqrt","abs","fact","PI","E"]);
+    if(ids.some(x=>!ok.has(x))||!/^[0-9+\-*/().,\sA-Za-z_]+$/.test(expr)) throw new Error("Invalid");
+    const k=calcDeg?Math.PI/180:1, ik=calcDeg?180/Math.PI:1;
+    const fact=n=>{n=Math.floor(n);if(n<0||n>170)return NaN;let r=1;for(let i=2;i<=n;i++)r*=i;return r;};
+    const res=new Function("sin","cos","tan","asin","acos","atan","log","ln","sqrt","abs","fact","PI","E","return ("+expr+")")(x=>Math.sin(x*k),x=>Math.cos(x*k),x=>Math.tan(x*k),x=>Math.asin(x)*ik,x=>Math.acos(x)*ik,x=>Math.atan(x)*ik,x=>Math.log10(x),Math.log,Math.sqrt,Math.abs,fact,Math.PI,Math.E);
+    if(typeof res!=="number"||!isFinite(res)) throw new Error("Math Error");
+    lastCalcExpr=raw; lastCalcAns=String(Number(res.toPrecision(12))); rEl.textContent="= "+lastCalcAns;
+  }catch(e){ rEl.textContent="Error: "+e.message; }
+}
+function pinCalcToNotes(){ if(!lastCalcAns) computeCalc(); if(lastCalcAns){ EthioNative.addNote("Calc ("+(calcDeg?"DEG":"RAD")+")", lastCalcExpr+" = **"+lastCalcAns+"**", "text"); loadNotes(); showToast("Pinned!"); } }
+
+function loadSettings(){
+  APP_SETTINGS = JSON.parse(EthioNative.getSettings());
+  applyThemeUI(APP_SETTINGS.run_mode==="online" ? "onlinedark" : (APP_SETTINGS.theme||"notebooklm"));
+  applyAgenticUI(APP_SETTINGS.agentic_mode!=="off");
+  document.getElementById("onlineProvider").value=APP_SETTINGS.online_provider||"gemini";
+  document.getElementById("geminiModel").value=APP_SETTINGS.gemini_model||"gemini-3.1-flash-lite";
+  document.getElementById("openaiModel").value=APP_SETTINGS.openai_model||"gpt-6-luna";
+  updateProviderRows(); applyRunModeUI(APP_SETTINGS.run_mode||"offline");
+  const k=[]; if(APP_SETTINGS.has_gemini_key) k.push("Gemini Saved"); if(APP_SETTINGS.has_openai_key) k.push("OpenAI Saved");
+  document.getElementById("keyStatus").textContent=k.join(" | ")||"No cloud keys saved";
+}
+function saveSettingObj(obj){ Object.assign(APP_SETTINGS,obj); EthioNative.saveSettings(JSON.stringify(obj)); }
+function applyAgenticUI(on){
+  document.getElementById("agentPill").textContent=on?"Agent: ON":"Agent: OFF";
+  document.getElementById("agentPill").className=on?"pill agent-on":"pill";
+  document.getElementById("plusBtn").classList.toggle("agent-active",on);
+  document.getElementById("plusAgentBadge").textContent=on?"ON":"OFF";
+}
+function toggleAgentic(){ const n=APP_SETTINGS.agentic_mode==="off"?"on":"off"; applyAgenticUI(n==="on"); saveSettingObj({agentic_mode:n}); }
+function toggleAgenticFromMenu(){ toggleAgentic(); closePlusMenu(); }
+function togglePlusMenu(){ const m=document.getElementById("plusMenu"); m.style.display=m.style.display==="block"?"none":"block"; }
+function closePlusMenu(){ document.getElementById("plusMenu").style.display="none"; }
+document.addEventListener("click",e=>{ if(!e.target.closest(".chat-footer")) closePlusMenu(); });
+
+function applyThemeUI(t){ document.body.setAttribute("data-theme",t); document.querySelectorAll(".theme-btn").forEach(b=>b.classList.toggle("active",b.dataset.t===t)); }
+function setTheme(t,isM=false){ applyThemeUI(t); const u={theme:t}; if(isM&&APP_SETTINGS.run_mode!=="online") u.offline_theme=t; saveSettingObj(u); }
+function updateProviderRows(){ const p=document.getElementById("onlineProvider").value; document.getElementById("geminiModelRow").style.display=p==="gemini"?"block":"none"; document.getElementById("openaiModelRow").style.display=p==="openai"?"block":"none"; }
+function applyRunModeUI(m){
+  const on=m==="online";
+  document.getElementById("tabOffline").classList.toggle("active",!on); document.getElementById("tabOnline").classList.toggle("active",on);
+  document.getElementById("offlinePanel").style.display=on?"none":"block"; document.getElementById("onlinePanel").style.display=on?"block":"none";
+  const b=document.getElementById("modeBadge"); b.className=on?"pill online":"pill offline"; b.textContent=on?"ONLINE":"OFFLINE";
+}
+function setRunMode(m){
+  const u={run_mode:m};
+  if(m==="online"){ if(APP_SETTINGS.run_mode!=="online"&&APP_SETTINGS.theme!=="onlinedark") u.offline_theme=APP_SETTINGS.theme; u.theme="onlinedark"; applyThemeUI("onlinedark"); }
+  else{ u.theme=APP_SETTINGS.offline_theme||"notebooklm"; applyThemeUI(u.theme); }
+  applyRunModeUI(m); saveSettingObj(u); refreshModelsAndStatus();
+}
+function saveOnlineOptions(){ updateProviderRows(); saveSettingObj({online_provider:document.getElementById("onlineProvider").value, gemini_model:document.getElementById("geminiModel").value, openai_model:document.getElementById("openaiModel").value}); refreshModelsAndStatus(); }
+function saveApiKeys(){
+  const g=document.getElementById("geminiKeyInput").value.trim(), o=document.getElementById("openaiKeyInput").value.trim(), p={};
+  if(g) p.gemini_api_key=g; if(o) p.openai_api_key=o; if(!g&&!o) return;
+  saveSettingObj(p); document.getElementById("geminiKeyInput").value=""; document.getElementById("openaiKeyInput").value=""; loadSettings(); showToast("Keys saved locally!");
+}
+
+function refreshTranslator(){
+  const tr=JSON.parse(EthioNative.getTranslatorStatus());
+  const st=document.getElementById("trStatus"), bg=document.getElementById("trBadge"), card=document.getElementById("trCardBtn"), bw=document.getElementById("trBarWrap"), bar=document.getElementById("trBar");
+  trBusy=!!tr.downloading; trReady=!!tr.downloaded;
+  if(tr.downloading){
+    const p=tr.progress; st.textContent=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - Tap to pause"; st.style.color="var(--title-blue)";
+    bg.textContent=p.pct+"%"; bg.className="mc-badge wait"; card.classList.add("is-dl"); bw.style.display="block"; bar.style.width=p.pct+"%";
+    return true;
+  }
+  card.classList.remove("is-dl"); bw.style.display="none";
+  if(tr.downloaded){ st.textContent="Ready Offline - Tap to open Translator"; st.style.color="var(--accent2)"; bg.textContent="READY"; bg.className="mc-badge active"; return false; }
+  st.textContent=tr.error||"Tap card to download 628 MB"; st.style.color=tr.error?"var(--danger-ink)":"var(--muted)"; bg.textContent="Get 628 MB"; bg.className="mc-badge get";
+  return false;
+}
+function clickLanguageBridge(){ if(trBusy){ EthioNative.cancelTranslator(); setTimeout(refreshModelsAndStatus,150); return; } if(trReady){ openTranslatorPanel(); return; } EthioNative.downloadTranslator(); setTimeout(refreshModelsAndStatus,150); }
+
+function refreshOcr(){
+  const oc=JSON.parse(EthioNative.getOcrStatus());
+  const st=document.getElementById("ocrStatus"), bg=document.getElementById("ocrBadge"), card=document.getElementById("ocrCardBtn"), bw=document.getElementById("ocrBarWrap"), bar=document.getElementById("ocrBar");
+  ocrBusy=!!oc.downloading; ocrReady=!!oc.downloaded;
+  if(oc.downloading){
+    const p=oc.progress; st.textContent=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - Tap to pause"; st.style.color="var(--title-blue)";
+    bg.textContent=p.pct+"%"; bg.className="mc-badge wait"; card.classList.add("is-dl"); bw.style.display="block"; bar.style.width=p.pct+"%";
+    return true;
+  }
+  card.classList.remove("is-dl"); bw.style.display="none";
+  if(oc.downloaded){ st.textContent="Ready Offline - RapidOCR ONNX active"; st.style.color="var(--accent2)"; bg.textContent="READY"; bg.className="mc-badge active"; return false; }
+  st.textContent=oc.error||"Tap card to download (~10 MB)"; st.style.color=oc.error?"var(--danger-ink)":"var(--muted)"; bg.textContent="Get 10 MB"; bg.className="mc-badge get";
+  return false;
+}
+function clickRapidOcr(){ if(ocrBusy){ EthioNative.cancelOcr(); setTimeout(refreshModelsAndStatus,150); return; } if(ocrReady){ openVisionModal(); return; } EthioNative.downloadOcr(); setTimeout(refreshModelsAndStatus,150); }
+
+let dlPollTimer = null;
+function refreshModelsAndStatus(){
+  const st=JSON.parse(EthioNative.getStatus()), md=JSON.parse(EthioNative.getModels());
+  document.getElementById("pagesDrawerBadge").textContent=st.pages_indexed+" Pages";
+  document.getElementById("modelErr").textContent=md.error||"";
+  if(st.run_mode==="offline"){
+    document.getElementById("modeBadge").textContent=st.ai_ready ? ("OFFLINE: "+st.model_name.replace(/^\d+\.\s*/,"").split(" - ")[0]) : "OFFLINE";
+  }
+  const ml=document.getElementById("modelsList"); ml.innerHTML="";
+  const tierCls=["t-fast","t-think","t-bal","t-pro"];
+  md.models.forEach((m,idx)=>{
+    const btn=document.createElement("button");
+    btn.className="model-card-btn "+(tierCls[idx%4])+(m.active?" is-active":m.downloading?" is-dl":"");
+    if(m.active) btn.disabled=true;
+    let badgeTxt="Get "+m.size_label, badgeCls="mc-badge get", statusHint="Tap to download";
+    if(m.downloading&&m.progress){ const p=m.progress; badgeTxt=p.pct+"%"; badgeCls="mc-badge wait"; statusHint=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - Tap to pause"; }
+    else if(m.downloading){ badgeTxt="0%"; badgeCls="mc-badge wait"; statusHint="Starting download..."; }
+    else if(m.active){ badgeTxt="ACTIVE"; badgeCls="mc-badge active"; statusHint="Running offline"; }
+    else if(m.cached){ badgeTxt="Tap to Use"; badgeCls="mc-badge ready"; statusHint="Cached locally - tap to activate"; }
+    btn.innerHTML=`<div class="mc-title"><span>${escapeHtml(m.name)}</span><span class="${badgeCls}">${escapeHtml(badgeTxt)}</span></div><div class="mc-sub">${escapeHtml(m.persona)}</div><div class="mc-foot"><span>${m.cached?"Cached":escapeHtml(m.size_label)}</span><span style="color:var(--muted);">${statusHint}</span></div>`+(m.downloading&&m.progress?`<div class="dl-bar"><div style="width:${m.progress.pct}%"></div></div>`:"");
+    btn.onclick=()=>{ if(m.downloading){ EthioNative.cancelModelDownload(); setTimeout(refreshModelsAndStatus,150); } else { EthioNative.selectModel(m.key); setTimeout(refreshModelsAndStatus,150); } };
+    ml.appendChild(btn);
+  });
+  const trDl = refreshTranslator();
+  const ocDl = refreshOcr();
+  clearTimeout(dlPollTimer);
+  if(md.downloading_key || trDl || ocDl){
+    dlPollTimer = setTimeout(refreshModelsAndStatus, 850);
+  }
+}
+
+function loadSources(){
+  const items=JSON.parse(EthioNative.listSources()), l=document.getElementById("sourcesList");
+  l.innerHTML=items.length?"":"<small style='color:var(--muted);font-family:var(--body-font);'>No books loaded yet.</small>";
+  for(const b of items){
+    const d=document.createElement("div"); d.className="source-item";
+    d.innerHTML=`<input type="checkbox" class="book-check" value="${b.id}" checked id="bk_${b.id}"/><label for="bk_${b.id}"><strong>${escapeHtml(b.title)}</strong><small>${escapeHtml(b.source_type)} • ${b.pages_count}p</small></label><button class="danger" onclick="deleteSource(${b.id})">X</button>`;
+    l.appendChild(d);
+  }
+  refreshModelsAndStatus();
+}
+function getSelectedBookIds(){ return [...document.querySelectorAll(".book-check:checked")].map(e=>Number(e.value)); }
+function deleteSource(id){ EthioNative.deleteSource(id); loadSources(); }
+function uploadUrl(){ const u=document.getElementById("urlInput").value.trim(); if(!u) return; showToast("Fetching URL..."); EthioNative.uploadUrl(u); document.getElementById("urlInput").value=""; }
+
+function clearChat(){
+  EthioNative.clearChat(); lastAiAnswer="";
+  document.getElementById("chatBox").innerHTML=`<div class="welcome-blank" id="welcomeBlank"><div class="welcome-card"><h2>Selam! Ready to Study?</h2><p>Ask any question below, or tap <strong>&#9776;</strong> for <strong>Sources &amp; Models</strong> and <strong>Studio</strong>.</p><div class="welcome-actions"><button class="green" onclick="openVisionModal()">Scan Book</button><button class="purple" onclick="openTranslatorPanel()">Translate</button><button class="gold" onclick="switchView('sources')">Models &amp; PDFs</button><button class="ghost" onclick="switchView('studio')">Studio Tools</button></div></div></div>`;
+}
+function quickAsk(t){ closePlusMenu(); switchView("chat"); document.getElementById("questionInput").value=t; sendQuestion(); }
+
+function setGenerating(flag){
+  isGenerating = flag;
+  const b = document.getElementById("askBtn");
+  b.textContent = flag ? "Stop" : "Send";
+  b.className = flag ? "danger" : "";
+}
+function onSendOrStop(){ if(isGenerating){ EthioNative.stopGeneration(); setGenerating(false); } else sendQuestion(); }
+
+function generateVisualInChat(topic){
+  switchView("chat"); hideWelcome();
+  appendMsg("user","Visual HTML: "+topic);
+  const w=appendMsg("ai","Generating interactive HTML/CSS/JS...");
+  const reqId=nextReqId("vishtml");
+  visualStates[reqId]={waitEl:w};
+  EthioNative.createVisual(reqId, topic, JSON.stringify(getSelectedBookIds()));
+}
+
+function sendQuestion(){
+  const inp=document.getElementById("questionInput"), q=inp.value.trim(); if(!q) return;
+  inp.value=""; hideWelcome(); appendMsg("user",q);
+  if(/\b(visual|chart|diagram|infographic|html\s+code|build\s+.*html)\b/i.test(q)&&!q.startsWith("/")){ generateVisualInChat(q); return; }
+
+  const needsAgent=q.startsWith("/")||(APP_SETTINGS.agentic_mode!=="off"&&/\b(youtube|chrome|browser|open\s|file|files|folder|delete|write\s+file|play\s+video)\b/i.test(q));
+  if(needsAgent){
+    const w=appendMsg("ai","Agent executing task...");
+    const reqId=nextReqId("ag");
+    agentStates[reqId]={waitEl:w, q};
+    EthioNative.agentRun(reqId, q, JSON.stringify(getSelectedBookIds()));
+    return;
+  }
+
+  setGenerating(true);
+  const box=document.getElementById("chatBox"), msgDiv=document.createElement("div"); msgDiv.className="chat-msg ai md-body";
+  const bodyEl=document.createElement("div"); bodyEl.innerHTML='<span style="color:var(--muted);">Working...</span><span class="typing-cursor"></span>';
+  msgDiv.appendChild(bodyEl); box.appendChild(msgDiv); box.scrollTop=box.scrollHeight;
+
+  const reqId=nextReqId("ask");
+  streamStates[reqId]={acc:"", msgDiv, bodyEl, q};
+  EthioNative.askStream(reqId, q, JSON.stringify(getSelectedBookIds()));
+}
+
+function appendMsg(role,text,cites=[],q=""){
+  const b=document.getElementById("chatBox"), d=document.createElement("div"); d.className=role==="ai"?"chat-msg ai md-body":"chat-msg user";
+  const ct=document.createElement("div"); if(role==="ai") ct.innerHTML=renderMarkdown(text); else { ct.style.whiteSpace="pre-wrap"; ct.textContent=text; }
+  d.appendChild(ct);
+  const r=document.createElement("div"); r.className="cite-row";
+  if(role==="ai"){
+    for(const c of cites){ const bt=document.createElement("button"); bt.className="cite-btn"; bt.textContent=`${c.book} p.${c.page}`; bt.onclick=()=>showPageProof(c.book_id,c.page); r.appendChild(bt); }
+    r.appendChild(makeCopyBtn(text,"Copy"));
+    if(q){ const pn=document.createElement("button"); pn.className="pin-btn"; pn.textContent="+ Pin"; pn.onclick=()=>{ EthioNative.addNote(q,text,"text"); showToast("Pinned to Studio!"); }; r.appendChild(pn); }
+    const trb=document.createElement("button"); trb.className="tr-mini-btn"; trb.textContent="Translate"; trb.onclick=()=>translateTextInStudio(text); r.appendChild(trb);
+  } else {
+    r.style.justifyContent="flex-end"; r.appendChild(makeCopyBtn(text,"Copy Prompt"));
+  }
+  d.appendChild(r); b.appendChild(d); b.scrollTop=b.scrollHeight; return d;
+}
+
+function appendVisualCard(title, htmlCode){
+  const box=document.getElementById("chatBox"), card=document.createElement("div"); card.className="visual-card";
+  const hdr=document.createElement("div"); hdr.className="visual-hdr"; hdr.innerHTML=`<span>Visual: ${escapeHtml(title)}</span>`;
+  const bs=document.createElement("div"); bs.style.cssText="display:flex;gap:5px;flex-wrap:wrap;";
+  const pre=document.createElement("pre"); pre.className="visual-code"; pre.textContent=htmlCode;
+  const cb=document.createElement("button"); cb.className="ghost"; cb.textContent="Code"; cb.onclick=()=>{ pre.style.display=pre.style.display==="block"?"none":"block"; };
+  const ex=document.createElement("button"); ex.className="ghost"; ex.textContent="Fullscreen"; ex.onclick=()=>showVisualModal(title,htmlCode);
+  const pn=document.createElement("button"); pn.className="gold"; pn.textContent="+ Pin"; pn.onclick=()=>{ EthioNative.addNote("Visual: "+title,htmlCode,"visual"); showToast("Visual pinned!"); };
+  bs.appendChild(makeCopyBtn(htmlCode,"Copy")); bs.appendChild(cb); bs.appendChild(ex); bs.appendChild(pn); hdr.appendChild(bs);
+  const fr=document.createElement("iframe"); fr.className="visual-frame"; fr.setAttribute("sandbox","allow-scripts"); fr.srcdoc=htmlCode;
+  card.appendChild(hdr); card.appendChild(fr); card.appendChild(pre); box.appendChild(card); box.scrollTop=box.scrollHeight;
+}
+
+function showVisualModal(title,htmlCode){
+  document.getElementById("modalTitle").textContent=title;
+  const b=document.getElementById("modalBody"); b.innerHTML="";
+  const f=document.createElement("iframe"); f.style.cssText="width:100%;height:66vh;border:none;background:#fff;"; f.setAttribute("sandbox","allow-scripts"); f.srcdoc=htmlCode;
+  b.appendChild(f); document.getElementById("pageModal").style.display="flex";
+}
+function showPageProof(bid,p){
+  const d=JSON.parse(EthioNative.getPage(bid,p));
+  document.getElementById("modalTitle").textContent=`${d.title||"Book"} - Page ${d.page_num||p}`;
+  const b=document.getElementById("modalBody"); b.style.whiteSpace="pre-wrap"; b.textContent=d.content||"Not found.";
+  document.getElementById("pageModal").style.display="flex";
+}
+function closePageModal(){ document.getElementById("pageModal").style.display="none"; }
+
+function appendToolLog(tool,args,res){
+  const b=document.getElementById("chatBox"), d=document.createElement("div"); d.className="tool-card";
+  const top=document.createElement("div"); top.style.cssText="display:flex;justify-content:space-between;align-items:center;";
+  top.innerHTML=`<strong>Tool: ${escapeHtml(tool)}</strong>`; top.appendChild(makeCopyBtn(res,"Copy"));
+  const pre=document.createElement("pre"); pre.textContent=res; d.appendChild(top); d.appendChild(pre); b.appendChild(d); b.scrollTop=b.scrollHeight;
+}
+function appendApprovalCard(p,q,trace){
+  const b=document.getElementById("chatBox"), c=document.createElement("div"); c.className="approval-box";
+  c.innerHTML=`<strong>Approve (${escapeHtml(p.tool)})</strong><pre>${escapeHtml(JSON.stringify(p.args))}</pre><div style="display:flex;gap:8px;"><button class="green" id="ab">Approve</button><button class="danger" id="db" style="padding:5px 12px;">Deny</button></div>`;
+  b.appendChild(c); b.scrollTop=b.scrollHeight;
+  c.querySelector("#ab").onclick=()=>{
+    c.remove(); const w=appendMsg("ai","Running approved action...");
+    const reqId=nextReqId("ag"); agentStates[reqId]={waitEl:w, q};
+    EthioNative.agentApprove(reqId, q, p.tool, JSON.stringify(p.args), trace, JSON.stringify(getSelectedBookIds()));
+  };
+  c.querySelector("#db").onclick=()=>{ c.innerHTML+="<div style='color:var(--danger-ink);margin-top:5px;'>Denied.</div>"; };
+}
+
+function loadNotes(){
+  const ns=JSON.parse(EthioNative.listNotes()), l=document.getElementById("notesList");
+  l.innerHTML=ns.length?"":"<small style='color:var(--muted);font-family:var(--body-font);'>Pin answers, quizzes, translations, calculations, or visuals.</small>";
+  for(const n of ns){
+    const c=document.createElement("div"); c.className="note-card";
+    const h=document.createElement("div"); h.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:5px;";
+    h.innerHTML=`<strong style="flex:1;color:var(--title-blue);font-family:var(--display-font);">${escapeHtml(n.title)}</strong>`;
+    h.appendChild(makeCopyBtn(n.content,"Copy"));
+    const dl=document.createElement("button"); dl.className="danger"; dl.textContent="X"; dl.onclick=()=>{ EthioNative.deleteNote(n.id); loadNotes(); };
+    h.appendChild(dl); c.appendChild(h);
+    if(n.note_type==="visual"){ const ob=document.createElement("button"); ob.className="purple"; ob.textContent="Open Visual"; ob.onclick=()=>showVisualModal(n.title,n.content); c.appendChild(ob); }
+    else{ const bd=document.createElement("div"); bd.className="md-body"; bd.innerHTML=renderMarkdown(n.content); c.appendChild(bd); }
+    l.appendChild(c);
+  }
+}
+function makeQuiz(){ const t=document.getElementById("quizTopic").value.trim()||"key concepts"; showToast("Generating Quiz..."); EthioNative.makeStudioItem("quiz", t, JSON.stringify(getSelectedBookIds())); }
+function makeStudyGuide(){ const t=document.getElementById("quizTopic").value.trim()||"key concepts"; showToast("Generating Study Guide..."); EthioNative.makeStudioItem("guide", t, JSON.stringify(getSelectedBookIds())); }
+function generateStudioVisual(){ generateVisualInChat(document.getElementById("quizTopic").value.trim()||"main chapter chart"); }
+function exportNotes(){ const path=EthioNative.exportNotes(); showToast("Saved: "+path); }
+
+window.onNativeEvent = function(ev){
+  if(!ev) return;
+  if(ev.type==="toast") showToast(ev.message);
+  else if(ev.type==="apikey_result"){ loadSettings(); showToast(ev.message); }
+  else if(ev.type==="models_updated"){ refreshModelsAndStatus(); }
+  else if(ev.type==="upload_done"){ loadSources(); showToast("Loaded: "+ev.book.title+" ("+ev.book.pages_count+"p)"); }
+  else if(ev.type==="studio_item_done"){ loadNotes(); showToast("Added to Studio Notes!"); }
+  else if(ev.type==="vision_image"){
+    capturedDataUrl = ev.dataUrl;
+    const img=document.getElementById("camPreview"); img.src=capturedDataUrl; img.style.display="block";
+  }
+  else if(ev.type==="stream_status"){
+    const st=streamStates[ev.reqId]; if(st && !st.acc) st.bodyEl.innerHTML=`<span style="color:var(--title-blue);font-weight:700;">${escapeHtml(ev.text)}</span><span class="typing-cursor"></span>`;
+  }
+  else if(ev.type==="stream_token"){
+    const st=streamStates[ev.reqId];
+    if(st){ st.acc += ev.text; st.bodyEl.innerHTML = renderMarkdown(st.acc) + '<span class="typing-cursor"></span>'; const b=document.getElementById("chatBox"); b.scrollTop=b.scrollHeight; }
+  }
+  else if(ev.type==="stream_error"){
+    setGenerating(false);
+    const st=streamStates[ev.reqId]; if(st){ st.bodyEl.innerHTML=renderMarkdown("**Error:** "+ev.text); delete streamStates[ev.reqId]; }
+  }
+  else if(ev.type==="stream_done"){
+    setGenerating(false);
+    const st=streamStates[ev.reqId]; if(!st) return;
+    const fa=ev.answer||st.acc; lastAiAnswer=fa; st.bodyEl.innerHTML=renderMarkdown(fa);
+    const row=document.createElement("div"); row.className="cite-row";
+    for(const c of (ev.citations||[])){ const bt=document.createElement("button"); bt.className="cite-btn"; bt.textContent=`${c.book} p.${c.page}`; bt.onclick=()=>showPageProof(c.book_id,c.page); row.appendChild(bt); }
+    row.appendChild(makeCopyBtn(fa,"Copy"));
+    const pn=document.createElement("button"); pn.className="pin-btn"; pn.textContent="+ Pin"; pn.onclick=()=>{ EthioNative.addNote(st.q,fa,"text"); showToast("Pinned!"); }; row.appendChild(pn);
+    const trb=document.createElement("button"); trb.className="tr-mini-btn"; trb.textContent="Translate"; trb.onclick=()=>translateTextInStudio(fa); row.appendChild(trb);
+    if(ev.meta){ const sp=document.createElement("span"); sp.style.cssText="font-size:11px;color:var(--muted);margin-left:4px;font-family:var(--body-font);"; sp.textContent=ev.meta; row.appendChild(sp); }
+    st.msgDiv.appendChild(row); document.getElementById("chatBox").scrollTop=document.getElementById("chatBox").scrollHeight;
+    delete streamStates[ev.reqId];
+  }
+  else if(ev.type==="vision_done"){
+    const st=visionStates[ev.reqId]; if(!st) return;
+    st.waitEl.remove(); lastAiAnswer=ev.answer; appendMsg("ai", ev.answer, [], st.q);
+    delete visionStates[ev.reqId];
+  }
+  else if(ev.type==="visual_done"){
+    const st=visualStates[ev.reqId]; if(!st) return;
+    st.waitEl.remove(); appendVisualCard(ev.title, ev.html);
+    delete visualStates[ev.reqId];
+  }
+  else if(ev.type==="translate_done"){
+    const st=translateStates[ev.reqId]; if(!st) return;
+    st.btn.disabled=false; st.btn.textContent="Translate Now";
+    if(ev.error) st.outEl.innerHTML='<span style="color:var(--danger-ink);font-weight:700;">'+escapeHtml(ev.error)+'</span>';
+    else { lastTranslatedText=ev.translated||""; st.outEl.innerHTML=renderMarkdown(lastTranslatedText); }
+    delete translateStates[ev.reqId];
+  }
+  else if(ev.type==="agent_done"){
+    const st=agentStates[ev.reqId]; if(!st) return;
+    st.waitEl.remove(); const d=ev.data||{};
+    if(d.tool_logs) for(const t of d.tool_logs) appendToolLog(t.tool,t.args,t.result);
+    if(d.pending_approval) appendApprovalCard(d.pending_approval, st.q, d.history_trace||"");
+    else if(d.answer){ lastAiAnswer=d.answer; appendMsg("ai", d.answer, d.citations||[], st.q); }
+    delete agentStates[ev.reqId];
+  }
+};
+
+loadSettings();
+loadSources();
+loadNotes();
+</script>
+</body>
+</html>
