@@ -16,7 +16,6 @@ namespace {
     std::mutex g_mutex;
     llama_model * g_model = nullptr;
     llama_context * g_ctx = nullptr;
-    const llama_vocab * g_vocab = nullptr;
     std::atomic<bool> g_stop_flag(false);
     std::atomic<bool> g_backend_ready(false);
 
@@ -26,10 +25,9 @@ namespace {
             g_ctx = nullptr;
         }
         if (g_model) {
-            llama_model_free(g_model);
+            llama_free_model(g_model);
             g_model = nullptr;
         }
-        g_vocab = nullptr;
     }
 
     bool ends_with(const std::string & s, const std::string & suffix) {
@@ -69,17 +67,11 @@ Java_com_tanahike_ethiostudy_LlamaEngine_nativeLoad(
     mparams.use_mmap = true;
     mparams.use_mlock = false;
 
-    g_model = llama_model_load_from_file(path, mparams);
+    g_model = llama_load_model_from_file(path, mparams);
     env->ReleaseStringUTFChars(model_path, path);
 
     if (!g_model) {
         LOGE("Failed to load GGUF model.");
-        return JNI_FALSE;
-    }
-
-    g_vocab = llama_model_get_vocab(g_model);
-    if (!g_vocab) {
-        free_locked();
         return JNI_FALSE;
     }
 
@@ -90,7 +82,7 @@ Java_com_tanahike_ethiostudy_LlamaEngine_nativeLoad(
     cparams.n_threads = n_threads > 0 ? n_threads : 4;
     cparams.n_threads_batch = cparams.n_threads;
 
-    g_ctx = llama_init_from_model(g_model, cparams);
+    g_ctx = llama_new_context_with_model(g_model, cparams);
     if (!g_ctx) {
         LOGE("Failed to initialize llama context.");
         free_locked();
@@ -135,20 +127,20 @@ Java_com_tanahike_ethiostudy_LlamaEngine_nativeGenerate(
 
     g_stop_flag.store(false);
     std::lock_guard<std::mutex> lock(g_mutex);
-    if (!g_model || !g_ctx || !g_vocab) return -4;
+    if (!g_model || !g_ctx) return -4;
 
-    llama_memory_clear(llama_get_memory(g_ctx), true);
+    llama_kv_cache_clear(g_ctx);
 
     const int n_ctx = static_cast<int>(llama_n_ctx(g_ctx));
     const int n_prompt_max = static_cast<int>(prompt.size()) + 16;
     std::vector<llama_token> tokens(n_prompt_max);
     int n_prompt = llama_tokenize(
-            g_vocab, prompt.c_str(), static_cast<int32_t>(prompt.size()),
+            g_model, prompt.c_str(), static_cast<int32_t>(prompt.size()),
             tokens.data(), static_cast<int32_t>(tokens.size()), true, true);
     if (n_prompt < 0) {
         tokens.resize(-n_prompt);
         n_prompt = llama_tokenize(
-                g_vocab, prompt.c_str(), static_cast<int32_t>(prompt.size()),
+                g_model, prompt.c_str(), static_cast<int32_t>(prompt.size()),
                 tokens.data(), static_cast<int32_t>(tokens.size()), true, true);
     }
     if (n_prompt <= 0) return -5;
@@ -193,10 +185,10 @@ Java_com_tanahike_ethiostudy_LlamaEngine_nativeGenerate(
         if (g_stop_flag.load()) break;
 
         llama_token tok = llama_sampler_sample(smpl, g_ctx, -1);
-        if (llama_vocab_is_eog(g_vocab, tok)) break;
+        if (llama_token_is_eog(g_model, tok)) break;
 
         char buf[256];
-        int n = llama_token_to_piece(g_vocab, tok, buf, sizeof(buf), 0, true);
+        int n = llama_token_to_piece(g_model, tok, buf, sizeof(buf), 0, true);
         if (n > 0) {
             pending.append(buf, n);
             bool hit_stop = false;
