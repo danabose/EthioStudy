@@ -126,7 +126,7 @@ class AgentEngine(
         val bookCtx = if (hits.isNotEmpty()) hits.joinToString("\n") { "[${it.bookTitle} p.${it.pageNum}]: ${it.content.take(450)}" } else "(none)"
 
         val sysP = """
-            You are EthioStudy Pro Android Agent. Study Workspace: ${workspaceDir.name}
+            You are Hakim, the EthioStudy Pro Android assistant. Study Workspace: ${workspaceDir.name}
             Reply with ONE JSON tool call: browser_open, youtube_search, search_files, list_dir, read_file, write_file, delete_path, or final_answer ({"tool":"final_answer","args":{"answer":"### Title\n..."}}).
             For YouTube videos: call {"tool":"youtube_search","args":{"query":"..."}} then call final_answer.
             Context:

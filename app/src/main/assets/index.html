@@ -54,6 +54,10 @@
   .drawer-bg.open{display:block;}
   .nav-drawer{position:fixed;top:0;bottom:0;left:0;width:min(285px,82vw);background:var(--panel);border-right:var(--bw) solid var(--border);box-shadow:6px 0 0 var(--border);z-index:80;transform:translateX(-110%);transition:transform .22s ease;display:flex;flex-direction:column;padding:12px;}
   .nav-drawer.open{transform:translateX(0);}
+  html[dir="rtl"] .nav-drawer{left:auto;right:0;transform:translateX(110%);border-right:none;border-left:var(--bw) solid var(--border);box-shadow:-6px 0 0 var(--border);}
+  html[dir="rtl"] .nav-drawer.open{transform:translateX(0);}
+  html[dir="rtl"] .chat-msg.user{margin-left:6px;margin-right:34px;}
+  html[dir="rtl"] .chat-msg.ai{margin-right:34px;margin-left:6px;border-left:none;border-right:5px solid var(--title-blue);}
   .drawer-brand{padding:10px;border:var(--bw) solid var(--border);border-radius:14px;background:var(--accent3-soft);box-shadow:var(--shadow-sm);margin-bottom:12px;}
   .drawer-brand strong{display:block;font-size:14px;font-weight:900;}
   .drawer-brand small{font-size:11px;color:var(--muted);font-family:var(--body-font);}
@@ -421,6 +425,18 @@
     </div>
     <div class="page-body">
       <div class="box">
+        <label for="uiLanguage"><strong>Interface Language</strong></label>
+        <select id="uiLanguage" onchange="setUiLanguage(this.value)" style="margin-top:8px;">
+          <option value="en">English</option>
+          <option value="am">Amharic (አማርኛ)</option>
+          <option value="om">Afaan Oromo</option>
+          <option value="ar">العربية</option>
+          <option value="es">Español</option>
+          <option value="zh">中文（简体）</option>
+        </select>
+        <small style="display:block;margin-top:6px;color:var(--muted);">Choose the language used for menus and controls.</small>
+      </div>
+      <div class="box">
         <strong>1. App Theme (Offline &amp; Custom)</strong>
         <div class="theme-grid">
           <button class="theme-btn" data-t="notebooklm" onclick="setTheme('notebooklm',true)">Crayon Sketchbook</button>
@@ -491,14 +507,204 @@ let APP_SETTINGS = {}, currentView = "chat", calcDeg = true, lastCalcExpr = "", 
 let lastAiAnswer = "", lastTranslatedText = "", capturedDataUrl = "";
 let trReady = false, trBusy = false, ocrReady = false, ocrBusy = false;
 let isGenerating = false, reqCounter = 0, promptCallback = null;
+let currentUiLanguage = "en";
 const streamStates = {}, visionStates = {}, visualStates = {}, agentStates = {}, translateStates = {};
+const uiLanguageIndex = {en:0,am:1,om:2,ar:3,es:4,zh:5};
+const uiTranslations = {
+  "Interface Language":["Interface Language","የበይነገጽ ቋንቋ","Afaan Ijoo","لغة الواجهة","Idioma de la interfaz","界面语言"],
+  "Choose the language used for menus and controls.":["Choose the language used for menus and controls.","ለምናሌዎችና መቆጣጠሪያዎች የሚጠቀሙበትን ቋንቋ ይምረጡ።","Afaan menuwwanii fi to'annoo itti fayyadaman filadhu.","اختر اللغة المستخدمة في القوائم وعناصر التحكم.","Elige el idioma de los menús y controles.","选择菜单和控件使用的语言。"],
+  "Agent: ON":["Agent: ON","ወኪል፡ አበራ","Gargaaraan: BANI","الوكيل: يعمل","Agente: ACTIVADO","代理：开"],
+  "Agent: OFF":["Agent: OFF","ወኪል፡ ጠፍቷል","Gargaaraan: DHAAME","الوكيل: متوقف","Agente: DESACTIVADO","代理：关"],
+  "Chat":["Chat","ውይይት","Mari","محادثة","Chat","聊天"],
+  "Sources & Models":["Sources & Models","ምንጮች እና ሞዴሎች","Maddaalee fi Moodeelota","المصادر والنماذج","Fuentes y modelos","来源与模型"],
+  "Studio & Notes":["Studio & Notes","ስቱዲዮ እና ማስታወሻዎች","Istuudiyoo fi Yaadannoowwan","الاستوديو والملاحظات","Estudio y notas","工作室与笔记"],
+  "Settings":["Settings","ቅንብሮች","Qindaa'inoota","الإعدادات","Ajustes","设置"],
+  "Studio":["Studio","ስቱዲዮ","Istuudiyoo","الاستوديو","Estudio","工作室"],
+  "Quiz • Visual • Calc • Translate":["Quiz • Visual • Calc • Translate","ፈተና • ምስላዊ • ካልኩሌተር • ተርጉም","Qormaata • Mul'ata • Herrega • Hiiki","اختبار • مرئي • آلة حاسبة • ترجمة","Cuestionario • Visual • Calculadora • Traducir","测验 • 可视化 • 计算器 • 翻译"],
+  "Calc":["Calc","ካልኩሌተር","Herrega","آلة حاسبة","Calculadora","计算器"],
+  "Chart":["Chart","ገበታ","Chaartii","مخطط","Gráfico","图表"],
+  "File":["File","ፋይል","Faayila","ملف","Archivo","文件"],
+  "0 Pages":["0 Pages","0 ገጾች","0 Fuulota","0 صفحات","0 páginas","0 页"],
+  "Clear Chat":["Clear Chat","ውይይቱን አጽዳ","Mari qulqulleessi","مسح المحادثة","Borrar chat","清除聊天"],
+  "Close":["Close","ዝጋ","Cufi","إغلاق","Cerrar","关闭"],
+  "Selam! Ready to Study?":["Selam! Ready to Study?","ሰላም! ለማጥናት ዝግጁ ነዎት?","Akkam! Barachuuf qophoofteettaa?","مرحبًا! هل أنت مستعد للدراسة؟","¡Selam! ¿Listo para estudiar?","你好！准备好学习了吗？"],
+  "Ask any question below, or tap the":["Ask any question below, or tap the","ከታች ማንኛውንም ጥያቄ ይጠይቁ፣ ወይም ይህን ይንኩ","Gaaffii kamiyyuu armaan gadii gaafadhu yookaan tuqi","اطرح أي سؤال أدناه، أو اضغط على","Haz una pregunta abajo o toca el","在下方提问，或点击"],
+  "menu on the left for":["menu on the left for","በግራ ያለውን ምናሌ ለማየት","menuu bitaa jiru argachuuf","القائمة على اليسار لفتح","menú de la izquierda para ver","左侧菜单以查看"],
+  "and":["and","እና","fi","و","y","和"],
+  "Scan Book":["Scan Book","መጽሐፍን ቃኝ","Kitaaba Skan godhi","مسح كتاب","Escanear libro","扫描书本"],
+  "Translate":["Translate","ተርጉም","Hiiki","ترجمة","Traducir","翻译"],
+  "Models & PDFs":["Models & PDFs","ሞዴሎች እና PDF-ዎች","Moodeelota fi PDF","النماذج وملفات PDF","Modelos y PDF","模型与 PDF"],
+  "Studio Tools":["Studio Tools","የስቱዲዮ መሣሪያዎች","Meeshaalee istuudiyoo","أدوات الاستوديو","Herramientas del estudio","工作室工具"],
+  "Scan Book (Camera / Photo)":["Scan Book (Camera / Photo)","መጽሐፍ ቃኝ (ካሜራ / ፎቶ)","Kitaaba Skan godhi (Kaameraa / Suuraa)","مسح كتاب (كاميرا / صورة)","Escanear libro (cámara / foto)","扫描书本（相机/照片）"],
+  "Upload PDF / Notes":["Upload PDF / Notes","PDF / ማስታወሻዎች ስቀል","PDF / Yaadannoo olkaa'i","رفع PDF / ملاحظات","Subir PDF / notas","上传 PDF / 笔记"],
+  "Generate Visual HTML/JS":["Generate Visual HTML/JS","የHTML/JS ምስላዊ ይዘት ፍጠር","Mul'ata HTML/JS uumi","إنشاء رسم HTML/JS","Crear visual HTML/JS","生成 HTML/JS 可视化"],
+  "Manual Translator (NLLB)":["Manual Translator (NLLB)","በእጅ ተርጓሚ (NLLB)","Hiikaa harkaan (NLLB)","مترجم يدوي (NLLB)","Traductor manual (NLLB)","手动翻译器（NLLB）"],
+  "Scientific Calculator":["Scientific Calculator","ሳይንሳዊ ካልኩሌተር","Herrega Saayinsii","آلة حاسبة علمية","Calculadora científica","科学计算器"],
+  "Agentic Mode":["Agentic Mode","የወኪል ሁነታ","Haala gargaaraa","وضع الوكيل","Modo agente","代理模式"],
+  "Workspace Files":["Workspace Files","የሥራ ቦታ ፋይሎች","Faayilota bakka hojii","ملفات مساحة العمل","Archivos del espacio de trabajo","工作区文件"],
+  "Visual HTML":["Visual HTML","ምስላዊ HTML","HTML mul'ataa","HTML مرئي","HTML visual","可视化 HTML"],
+  "YouTube":["YouTube","YouTube","YouTube","YouTube","YouTube","YouTube"],
+  "Files":["Files","ፋይሎች","Faayilota","الملفات","Archivos","文件"],
+  "Ask EthioStudy anything...":["Ask EthioStudy anything...","EthioStudyን ማንኛውንም ነገር ይጠይቁ...","EthioStudy waan barbaadde gaafadhu...","اسأل EthioStudy أي شيء...","Pregúntale lo que quieras a EthioStudy...","向 EthioStudy 提出任何问题…"],
+  "Send":["Send","ላክ","Ergi","إرسال","Enviar","发送"],
+  "Stop":["Stop","አቁም","Dhaabi","إيقاف","Detener","停止"],
+  "Back to Chat":["Back to Chat","ወደ ውይይት ተመለስ","Gara Mariitti deebi'i","العودة إلى المحادثة","Volver al chat","返回聊天"],
+  "Offline AI":["Offline AI","ከመስመር ውጭ AI","AI interneetii malee","ذكاء اصطناعي دون اتصال","IA sin conexión","离线 AI"],
+  "Online Cloud AI":["Online Cloud AI","የመስመር ላይ ደመና AI","AI marsariitii duumessaa","ذكاء اصطناعي سحابي عبر الإنترنت","IA en la nube","在线云端 AI"],
+  "Checking":["Checking","በመፈተሽ ላይ","Sakatta'amaa jira","جارٍ التحقق","Comprobando","正在检查"],
+  "Checking...":["Checking...","በመፈተሽ ላይ...","Sakatta'amaa jira...","جارٍ التحقق...","Comprobando...","正在检查…"],
+  "Add Textbooks & Notes":["Add Textbooks & Notes","የመማሪያ መጽሐፍትና ማስታወሻዎች ጨምር","Kitaabota barnootaa fi yaadannoo dabali","إضافة الكتب الدراسية والملاحظات","Añadir libros de texto y notas","添加课本和笔记"],
+  "Upload PDF / TXT / MD from Phone":["Upload PDF / TXT / MD from Phone","ከስልክ PDF / TXT / MD ስቀል","Bilbila irraa PDF / TXT / MD olkaa'i","رفع PDF / TXT / MD من الهاتف","Subir PDF / TXT / MD desde el teléfono","从手机上传 PDF / TXT / MD"],
+  "Fetch":["Fetch","አምጣ","Fidi","جلب","Obtener","获取"],
+  "Export .md":["Export .md","ወደ .md ላክ","Gara .mdtti al-ergi","تصدير .md","Exportar .md","导出 .md"],
+  "Topic (e.g. photosynthesis)":["Topic (e.g. photosynthesis)","ርዕስ (ለምሳሌ ፎቶሲንተሲስ)","Mata duree (fakkeenyaaf photosynthesis)","الموضوع (مثل البناء الضوئي)","Tema (p. ej., fotosíntesis)","主题（例如光合作用）"],
+  "Quiz":["Quiz","ፈተና","Qormaata","اختبار","Cuestionario","测验"],
+  "Visual":["Visual","ምስላዊ","Mul'ata","مرئي","Visual","可视化"],
+  "Guide":["Guide","መመሪያ","Qajeelcha","دليل","Guía","指南"],
+  "Calculator":["Calculator","ካልኩሌተር","Herrega","آلة حاسبة","Calculadora","计算器"],
+  "Manual Translator (NLLB-200)":["Manual Translator (NLLB-200)","በእጅ ተርጓሚ (NLLB-200)","Hiikaa harkaan (NLLB-200)","مترجم يدوي (NLLB-200)","Traductor manual (NLLB-200)","手动翻译器（NLLB-200）"],
+  "Last Reply":["Last Reply","የመጨረሻ መልስ","Deebii dhumaa","الرد الأخير","Última respuesta","上一条回复"],
+  "From: English":["From: English","ከ፡ እንግሊዝኛ","Irraa: Afaan Ingilizii","من: الإنجليزية","Desde: inglés","源语言：英语"],
+  "From: Amharic":["From: Amharic","ከ፡ አማርኛ","Irraa: Afaan Amaaraa","من: الأمهرية","Desde: amhárico","源语言：阿姆哈拉语"],
+  "From: Afaan Oromo":["From: Afaan Oromo","ከ፡ ኦሮምኛ","Irraa: Afaan Oromoo","من: الأورومو","Desde: oromo","源语言：奥罗莫语"],
+  "From: Tigrigna":["From: Tigrigna","ከ፡ ትግርኛ","Irraa: Afaan Tigiree","من: التيغرينية","Desde: tigriña","源语言：提格利尼亚语"],
+  "From: Somali":["From: Somali","ከ፡ ሶማሊኛ","Irraa: Afaan Somaalee","من: الصومالية","Desde: somalí","源语言：索马里语"],
+  "To: Amharic":["To: Amharic","ወደ፡ አማርኛ","Gara: Afaan Amaaraa","إلى: الأمهرية","A: amhárico","目标语言：阿姆哈拉语"],
+  "To: Afaan Oromo":["To: Afaan Oromo","ወደ፡ ኦሮምኛ","Gara: Afaan Oromoo","إلى: الأورومو","A: oromo","目标语言：奥罗莫语"],
+  "To: Tigrigna":["To: Tigrigna","ወደ፡ ትግርኛ","Gara: Afaan Tigiree","إلى: التيغرينية","A: tigriña","目标语言：提格利尼亚语"],
+  "To: Somali":["To: Somali","ወደ፡ ሶማሊኛ","Gara: Afaan Somaalee","إلى: الصومالية","A: somalí","目标语言：索马里语"],
+  "To: English":["To: English","ወደ፡ እንግሊዝኛ","Gara: Afaan Ingilizii","إلى: الإنجليزية","A: inglés","目标语言：英语"],
+  "To: Arabic":["To: Arabic","ወደ፡ ዓረብኛ","Gara: Afaan Arabaa","إلى: العربية","A: árabe","目标语言：阿拉伯语"],
+  "To: French":["To: French","ወደ፡ ፈረንሳይኛ","Gara: Afaan Faransaayii","إلى: الفرنسية","A: francés","目标语言：法语"],
+  "To: Swahili":["To: Swahili","ወደ፡ ስዋሂሊ","Gara: Afaan Sawaahilii","إلى: السواحيلية","A: suajili","目标语言：斯瓦希里语"],
+  "To: Spanish":["To: Spanish","ወደ፡ ስፓኒሽ","Gara: Afaan Ispeen","إلى: الإسبانية","A: español","目标语言：西班牙语"],
+  "Paste or type text to translate...":["Paste or type text to translate...","ለመተርጎም ጽሑፍ ይለጥፉ ወይም ይተይቡ...","Barruu hiikuuf maxxansi yookaan barreessi...","الصق النص أو اكتبه لترجمته...","Pega o escribe el texto que quieres traducir...","粘贴或输入要翻译的文本…"],
+  "Translate Now":["Translate Now","አሁን ተርጉም","Amma hiiki","ترجم الآن","Traducir ahora","立即翻译"],
+  "Clear":["Clear","አጽዳ","Qulqulleessi","مسح","Borrar","清除"],
+  "Result appears here...":["Result appears here...","ውጤቱ እዚህ ይታያል...","Bu'aan asitti mul'ata...","ستظهر النتيجة هنا...","El resultado aparecerá aquí...","结果将显示在这里…"],
+  "Copy":["Copy","ቅዳ","Garagalchi","نسخ","Copiar","复制"],
+  "+ Pin":["+ Pin","+ አስቀምጥ","+ Kuusi","+ تثبيت","+ Guardar","+ 收藏"],
+  "1. App Theme (Offline & Custom)":["1. App Theme (Offline & Custom)","1. የመተግበሪያ ገጽታ (ከመስመር ውጭ እና ብጁ)","1. Bifa App (Interneetti malee fi Addaa)","1. مظهر التطبيق (دون اتصال ومخصص)","1. Tema de la aplicación (sin conexión y personalizado)","1. 应用主题（离线和自定义）"],
+  "2. Cloud API Keys (Stored Locally)":["2. Cloud API Keys (Stored Locally)","2. የደመና API ቁልፎች (በአካባቢው የተቀመጡ)","2. Furtuuwwan Cloud API (Naannoo keessatti kuufaman)","2. مفاتيح API السحابية (مخزنة محليًا)","2. Claves API en la nube (guardadas localmente)","2. 云 API 密钥（本地保存）"],
+  "Save Keys":["Save Keys","ቁልፎችን አስቀምጥ","Furtuuwwan kuusi","حفظ المفاتيح","Guardar claves","保存密钥"],
+  "Upload Key File":["Upload Key File","የቁልፍ ፋይል ስቀል","Faayila furtuu olkaa'i","رفع ملف المفتاح","Subir archivo de clave","上传密钥文件"],
+  "No cloud keys saved":["No cloud keys saved","ምንም የደመና ቁልፍ አልተቀመጠም","Furtuun cloud hin kuufamne","لم يتم حفظ مفاتيح سحابية","No hay claves en la nube guardadas","未保存云密钥"],
+  "Scan Physical Book":["Scan Physical Book","የወረቀት መጽሐፍ ቃኝ","Kitaaba maxxanfame Skan godhi","مسح كتاب ورقي","Escanear libro físico","扫描纸质书"],
+  "Take Photo":["Take Photo","ፎቶ አንሳ","Suuraa kaasi","التقاط صورة","Tomar foto","拍照"],
+  "Pick from Gallery":["Pick from Gallery","ከማዕከለ-ስዕላት ምረጥ","Kuusaa suuraa keessaa filadhu","اختيار من المعرض","Elegir de la galería","从图库选择"],
+  "Analyze Book Photo":["Analyze Book Photo","የመጽሐፍ ፎቶ ተንትን","Suuraa kitaabaa xiinxali","تحليل صورة الكتاب","Analizar foto del libro","分析书本照片"],
+  "Preview":["Preview","ቅድመ እይታ","Dursee ilaali","معاينة","Vista previa","预览"],
+  "Topic":["Topic","ርዕስ","Mata duree","الموضوع","Tema","主题"],
+  "Run":["Run","አስኪድ","Kaasi","تشغيل","Ejecutar","运行"],
+  "Working...":["Working...","በመሥራት ላይ...","Hojjetamaa jira...","جارٍ العمل...","Procesando...","处理中…"],
+  "No books loaded yet.":["No books loaded yet.","እስካሁን ምንም መጽሐፍ አልተጫነም።","Hanga ammaatti kitaabni hin fe'amne.","لم يتم تحميل أي كتب بعد.","Aún no se han cargado libros.","尚未加载书籍。"],
+  "Pin answers, quizzes, translations, calculations, or visuals.":["Pin answers, quizzes, translations, calculations, or visuals.","መልሶችን፣ ፈተናዎችን፣ ትርጉሞችን፣ ስሌቶችን ወይም ምስሎችን አስቀምጥ።","Deebii, qormaata, hiikkaa, herrega yookaan mul'ata kuusi.","ثبّت الإجابات والاختبارات والترجمات والحسابات أو الرسوم.","Guarda respuestas, cuestionarios, traducciones, cálculos o elementos visuales.","收藏答案、测验、翻译、计算或可视化内容。"],
+  "Ask a question first.":["Ask a question first.","መጀመሪያ ጥያቄ ይጠይቁ።","Jalqaba gaaffii gaafadhu.","اطرح سؤالًا أولًا.","Haz una pregunta primero.","请先提问。"],
+  "Type or paste text above first.":["Type or paste text above first.","መጀመሪያ ከላይ ጽሑፍ ይተይቡ ወይም ይለጥፉ።","Jalqaba barruu armaan olii barreessi yookaan maxxansi.","اكتب النص أو الصقه أعلاه أولًا.","Escribe o pega el texto arriba primero.","请先在上方输入或粘贴文本。"],
+  "Translating...":["Translating...","በመተርጎም ላይ...","Hiikamaa jira...","جارٍ الترجمة...","Traduciendo...","正在翻译…"],
+  "Thinking Process":["Thinking Process","የአስተሳሰብ ሂደት","Adeemsa yaadaa","عملية التفكير","Proceso de razonamiento","思考过程"],
+  "Copy Prompt":["Copy Prompt","ጥያቄውን ቅዳ","Gaaffii garagalchi","نسخ الطلب","Copiar instrucción","复制提示词"],
+  "Ready Offline - Tap to open Translator":["Ready Offline - Tap to open Translator","ከመስመር ውጭ ዝግጁ ነው - ተርጓሚውን ለመክፈት ይንኩ","Interneetti malee qophaa'e - Hiikaa banuuf tuqi","جاهز دون اتصال - اضغط لفتح المترجم","Listo sin conexión: toca para abrir el traductor","离线已就绪 - 点击打开翻译器"],
+  "Ready Offline - RapidOCR ONNX active":["Ready Offline - RapidOCR ONNX active","ከመስመር ውጭ ዝግጁ - RapidOCR ONNX ንቁ ነው","Interneetti malee qophaa'e - RapidOCR ONNX hojiirra jira","جاهز دون اتصال - RapidOCR ONNX نشط","Listo sin conexión: RapidOCR ONNX activo","离线已就绪 - RapidOCR ONNX 已启用"],
+  "Tap to download":["Tap to download","ለማውረድ ይንኩ","Buusuuf tuqi","اضغط للتنزيل","Toca para descargar","点击下载"],
+  "Tap to pause":["Tap to pause","ለማቆም ይንኩ","Dhaabuuf tuqi","اضغط للإيقاف المؤقت","Toca para pausar","点击暂停"],
+  "Starting download...":["Starting download...","ማውረድ በመጀመር ላይ...","Buusuu jalqabaa jira...","جارٍ بدء التنزيل...","Iniciando descarga...","正在开始下载…"],
+  "Running offline":["Running offline","ከመስመር ውጭ እየሠራ ነው","Interneetti malee hojjechaa jira","يعمل دون اتصال","En ejecución sin conexión","离线运行中"],
+  "Cached locally - tap to activate":["Cached locally - tap to activate","በአካባቢው ተቀምጧል - ለማስነሳት ይንኩ","Naannoo keessatti kuufame - hojii jalqabuuf tuqi","مخزن محليًا - اضغط للتفعيل","Guardado localmente: toca para activar","已缓存到本地 - 点击启用"],
+  "Tap to Use":["Tap to Use","ለመጠቀም ይንኩ","Fayyadamuuf tuqi","اضغط للاستخدام","Toca para usar","点击使用"],
+  "Cached":["Cached","ተቀምጧል","Kuufameera","مخزن","En caché","已缓存"],
+  "Get":["Get","ውሰድ","Fudhachuu","تنزيل","Obtener","获取"],
+  "ACTIVE":["ACTIVE","ንቁ","HOJIRRA","نشط","ACTIVO","已启用"],
+  "READY":["READY","ዝግጁ","QOPHAA'E","جاهز","LISTO","就绪"],
+  "ONLINE":["ONLINE","በመስመር ላይ","MARSARIITII IRRATTI","متصل","EN LÍNEA","在线"],
+  "OFFLINE":["OFFLINE","ከመስመር ውጭ","INTERNEETII MALEE","دون اتصال","SIN CONEXIÓN","离线"],
+  "Pages":["Pages","ገጾች","Fuulota","صفحات","Páginas","页"],
+  "ON":["ON","አበራ","BANI","يعمل","ACTIVADO","开"],
+  "OFF":["OFF","ጠፍቷል","DHAAME","متوقف","DESACTIVADO","关"],
+  "Code":["Code","ኮድ","Koodii","الرمز","Código","代码"],
+  "Fullscreen":["Fullscreen","ሙሉ ማያ","Iskiriinii guutuu","ملء الشاشة","Pantalla completa","全屏"],
+  "Copied":["Copied","ተቀድቷል","Garagalfameera","تم النسخ","Copiado","已复制"],
+  "Book":["Book","መጽሐፍ","Kitaaba","كتاب","Libro","书"],
+  "Error:":["Error:","ስህተት፡","Dogoggora:","خطأ:","Error:","错误："],
+  "Tap card to download 628 MB":["Tap card to download 628 MB","628 MB ለማውረድ ካርዱን ይንኩ","628 MB buusuuf kaardii tuqi","اضغط البطاقة لتنزيل 628 MB","Toca la tarjeta para descargar 628 MB","点击卡片下载 628 MB"],
+  "Tap card to download (~10 MB)":["Tap card to download (~10 MB)","(~10 MB) ለማውረድ ካርዱን ይንኩ","(~10 MB) buusuuf kaardii tuqi","اضغط البطاقة لتنزيل (~10 MB)","Toca la tarjeta para descargar (~10 MB)","点击卡片下载（约 10 MB）"],
+  "4 Local Hakim Models (Tap Card)":["4 Local Hakim Models (Tap Card)","4 የሀገር ውስጥ ሀኪም ሞዴሎች (ካርዱን ይንኩ)","Moodeelota Hakim 4 naannoo (Kaardii tuqi)","4 نماذج Hakim محلية (اضغط البطاقة)","4 modelos locales de Hakim (toca la tarjeta)","4 个本地 Hakim 模型（点击卡片）"],
+  "8 Themes • API Keys":["8 Themes • API Keys","8 ገጽታዎች • API ቁልፎች","Bifa 8 • Furtuuwwan API","8 سمات • مفاتيح API","8 temas • claves API","8 种主题 • API 密钥"],
+  "API Keys in Settings":["API Keys in Settings","በቅንብሮች ውስጥ ያሉ API ቁልፎች","Furtuuwwan API Qindaa'inoota keessa jiru","مفاتيح API في الإعدادات","Claves API en ajustes","设置中的 API 密钥"],
+  "Loading...":["Loading...","በመጫን ላይ...","Fe'amaa jira...","جارٍ التحميل...","Cargando...","正在加载…"],
+  "Crayon Sketchbook":["Crayon Sketchbook","የክሬዮን ማስታወሻ ደብተር","Kitaaba yaadannoo Crayon","دفتر الرسم","Cuaderno de crayones","蜡笔素描本"],
+  "EthioStudy":["EthioStudy","EthioStudy","EthioStudy","EthioStudy","EthioStudy","EthioStudy"],
+  "Online Dark":["Online Dark","የመስመር ላይ ጨለማ","Dukkana marsariitii","داكن للاتصال","Oscuro en línea","在线深色"],
+  "ChatGPT Dark":["ChatGPT Dark","ChatGPT ጨለማ","ChatGPT Dukkana","ChatGPT داكن","ChatGPT oscuro","ChatGPT 深色"],
+  "YouTube Dark":["YouTube Dark","YouTube ጨለማ","YouTube Dukkana","YouTube داكن","YouTube oscuro","YouTube 深色"],
+  "Google Gemini API key (AIza...)...":["Google Gemini API key (AIza...)...","የGoogle Gemini API ቁልፍ (AIza...)...","Furtuu Google Gemini API (AIza...)...","مفتاح Google Gemini API ‏(AIza...)...","Clave API de Google Gemini (AIza...)...","Google Gemini API 密钥（AIza...）…"],
+  "OpenAI API key (sk-...)...":["OpenAI API key (sk-...)...","የOpenAI API ቁልፍ (sk-...)...","Furtuu OpenAI API (sk-...)...","مفتاح OpenAI API ‏(sk-...)...","Clave API de OpenAI (sk-...)...","OpenAI API 密钥（sk-...）…"],
+  "Offline Language Bridge (Amharic, Oromo, Tigrigna, Somali <-> EN)":["Offline Language Bridge (Amharic, Oromo, Tigrigna, Somali <-> EN)","ከመስመር ውጭ የቋንቋ ማገናኛ (አማርኛ፣ ኦሮምኛ፣ ትግርኛ፣ ሶማሊ <-> EN)","Hiikaa interneetii malee (Amaaraa, Oromoo, Tigiree, Somaalee <-> EN)","جسر لغات دون اتصال (الأمهرية والأورومو والتيغرينية والصومالية <-> الإنجليزية)","Puente de idiomas sin conexión (amhárico, oromo, tigriña, somalí <-> inglés)","离线语言桥接（阿姆哈拉语、奥罗莫语、提格利尼亚语、索马里语 <-> 英语）"],
+  "Offline Textbook Photo Detector + Recognizer (PP-OCR ONNX)":["Offline Textbook Photo Detector + Recognizer (PP-OCR ONNX)","ከመስመር ውጭ የመጽሐፍ ፎቶ መለያ እና አንባቢ (PP-OCR ONNX)","Fakkii kitaabaa adda baasuufi dubbisu (PP-OCR ONNX)","كاشف ومتعرف على صور الكتب دون اتصال (PP-OCR ONNX)","Detector y reconocedor de fotos de libros sin conexión (PP-OCR ONNX)","离线课本照片检测与识别（PP-OCR ONNX）"],
+  "RapidOCR Scanner (ONNX)":["RapidOCR Scanner (ONNX)","RapidOCR ስካነር (ONNX)","Skanara RapidOCR (ONNX)","ماسح RapidOCR (ONNX)","Escáner RapidOCR (ONNX)","RapidOCR 扫描器（ONNX）"],
+  "Offline uses RapidOCR ONNX (or ML Kit fallback) + Hakim. Online uses Gemini/OpenAI Vision directly.":["Offline uses RapidOCR ONNX (or ML Kit fallback) + Hakim. Online uses Gemini/OpenAI Vision directly.","ከመስመር ውጭ RapidOCR ONNX (ወይም ML Kit) + Hakim ይጠቀማል። በመስመር ላይ Gemini/OpenAI Vision በቀጥታ ይጠቀማል።","Interneetti malee RapidOCR ONNX (yookaan ML Kit) + Hakim fayyadama. Marsariitii irratti Gemini/OpenAI Vision kallattiin fayyadama.","يستخدم وضع عدم الاتصال RapidOCR ONNX (أو ML Kit) وHakim. ويستخدم وضع الاتصال Gemini/OpenAI Vision مباشرة.","Sin conexión usa RapidOCR ONNX (o ML Kit) + Hakim. En línea usa Gemini/OpenAI Vision directamente.","离线使用 RapidOCR ONNX（或 ML Kit）+ Hakim；在线直接使用 Gemini/OpenAI Vision。"],
+  "Approve":["Approve","አጽድቅ","Mirkaneessi","موافقة","Aprobar","批准"],
+  "Deny":["Deny","ከልክል","Dhowwi","رفض","Denegar","拒绝"],
+  "Running approved action...":["Running approved action...","የጸደቀውን ተግባር በማስኬድ ላይ...","Hojii mirkanaa'e hojjechaa jira...","جارٍ تنفيذ الإجراء المعتمد...","Ejecutando la acción aprobada...","正在执行已批准的操作…"],
+  "Open Visual":["Open Visual","ምስላዊውን ክፈት","Mul'ata bani","فتح العنصر المرئي","Abrir visual","打开可视化内容"],
+  "Denied.":["Denied.","ተከልክሏል።","Dhowwameera.","مرفوض.","Denegado.","已拒绝。"],
+  "Fetching URL...":["Fetching URL...","URL በማምጣት ላይ...","URL fidamaa jira...","جارٍ جلب الرابط...","Obteniendo URL...","正在获取网址…"],
+  "Copied!":["Copied!","ተቀድቷል!","Garagalfameera!","تم النسخ!","¡Copiado!","已复制！"],
+  "Pinned!":["Pinned!","ተቀምጧል!","Kuufameera!","تم التثبيت!","¡Guardado!","已收藏！"],
+  "Pinned to Studio!":["Pinned to Studio!","ወደ ስቱዲዮ ተቀምጧል!","Gara istuudiyootti kuufameera!","تم التثبيت في الاستوديو!","¡Guardado en el estudio!","已收藏到工作室！"],
+  "Keys saved locally!":["Keys saved locally!","ቁልፎች በአካባቢው ተቀምጠዋል!","Furtuuwwan naannoo keessatti kuufaman!","تم حفظ المفاتيح محليًا!","¡Claves guardadas localmente!","密钥已保存在本地！"]
+};
+const uiOriginalText = new WeakMap(), uiOriginalAttributes = new WeakMap();
 
 const BT = String.fromCharCode(96);
 const RE_CB = new RegExp(BT+BT+BT+"([\\s\\S]*?)"+BT+BT+BT,"g");
 const RE_IC = new RegExp(BT+"([^"+BT+"]+)"+BT,"g");
 
 function nextReqId(prefix){ return prefix + "_" + (++reqCounter) + "_" + Date.now(); }
-function showToast(msg){ const t=document.getElementById("toastEl"); t.textContent=msg; t.style.display="block"; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display="none",2600); }
+function uiText(text){ const row=uiTranslations[text]; return row?row[uiLanguageIndex[currentUiLanguage]]:text; }
+function translateUiTextNode(node){
+  if(!node.parentElement || node.parentElement.closest("script,style,.chat-msg,.note-card,.tool-card,.approval-box,.visual-card,.cite-row,#modalBody")) return;
+  let original=uiOriginalText.get(node);
+  if(original===undefined){ original=node.nodeValue; uiOriginalText.set(node,original); }
+  const phrase=original.trim();
+  if(phrase) node.nodeValue=original.replace(phrase,uiText(phrase));
+}
+function translateUiSubtree(root){
+  if(root.nodeType===Node.TEXT_NODE) translateUiTextNode(root);
+  else if(root.nodeType===Node.ELEMENT_NODE || root.nodeType===Node.DOCUMENT_NODE){
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    let node; while((node=walker.nextNode())) translateUiTextNode(node);
+    const elements=[];
+    if(root.nodeType===Node.ELEMENT_NODE && root.matches("[placeholder],[aria-label]")) elements.push(root);
+    elements.push(...root.querySelectorAll("[placeholder],[aria-label]"));
+    for(const element of elements){
+      let originals=uiOriginalAttributes.get(element);
+      if(!originals){ originals={}; uiOriginalAttributes.set(element,originals); }
+      for(const attr of ["placeholder","aria-label"]){
+        if(element.hasAttribute(attr)){
+          if(originals[attr]===undefined) originals[attr]=element.getAttribute(attr);
+          element.setAttribute(attr,uiText(originals[attr]));
+        }
+      }
+    }
+  }
+}
+function applyUiLanguage(lang){
+  currentUiLanguage=uiLanguageIndex[lang]===undefined?"en":lang;
+  document.documentElement.lang=currentUiLanguage==="zh"?"zh-Hans":currentUiLanguage;
+  document.documentElement.dir=currentUiLanguage==="ar"?"rtl":"ltr";
+  translateUiSubtree(document.body);
+}
+function setUiLanguage(lang){
+  const value=uiLanguageIndex[lang]===undefined?"en":lang;
+  saveSettingObj({ui_language:value});
+  applyUiLanguage(value);
+}
+const uiMutationObserver=new MutationObserver(records=>{
+  for(const record of records) for(const node of record.addedNodes) translateUiSubtree(node);
+});
+uiMutationObserver.observe(document.body,{childList:true,subtree:true});
+function showToast(msg){ const t=document.getElementById("toastEl"); t.textContent=uiText(msg); t.style.display="block"; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display="none",2600); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
 function hideWelcome(){ const w=document.getElementById("welcomeBlank"); if(w) w.style.display="none"; }
 
@@ -528,11 +734,11 @@ window.handleAndroidBack = function(){
 function copyText(text, btn){
   if(!text) return;
   EthioNative.copyToClipboard(text);
-  if(btn){ const o=btn.textContent; btn.textContent="Copied"; setTimeout(()=>btn.textContent=o,1100); }
+  if(btn){ const o=btn.textContent; btn.textContent=uiText("Copied"); setTimeout(()=>btn.textContent=o,1100); }
   else showToast("Copied!");
 }
 function makeCopyBtn(text, label="Copy"){
-  const b=document.createElement("button"); b.className="copy-btn"; b.textContent=label; b.onclick=()=>copyText(text,b); return b;
+  const b=document.createElement("button"); b.className="copy-btn"; b.textContent=uiText(label); b.onclick=()=>copyText(text,b); return b;
 }
 
 function renderMarkdown(raw){
@@ -594,8 +800,8 @@ function translateTextInStudio(text){ openTranslatorPanel(); document.getElement
 function runManualTranslate(){
   const text=document.getElementById("trInput").value.trim(), src=document.getElementById("trSrcLang").value, dst=document.getElementById("trDstLang").value;
   const outEl=document.getElementById("trOutput"), btn=document.getElementById("trRunBtn");
-  if(!text){ outEl.textContent="Type or paste text above first."; return; }
-  btn.disabled=true; btn.textContent="Translating..."; outEl.innerHTML="<em>Translating...</em>";
+  if(!text){ outEl.textContent=uiText("Type or paste text above first."); return; }
+  btn.disabled=true; btn.textContent=uiText("Translating..."); outEl.innerHTML="<em>"+uiText("Translating...")+"</em>";
   const reqId=nextReqId("tr");
   translateStates[reqId]={btn, outEl};
   EthioNative.translateText(reqId, text, src, dst);
@@ -623,6 +829,8 @@ function pinCalcToNotes(){ if(!lastCalcAns) computeCalc(); if(lastCalcAns){ Ethi
 
 function loadSettings(){
   APP_SETTINGS = JSON.parse(EthioNative.getSettings());
+  document.getElementById("uiLanguage").value=APP_SETTINGS.ui_language||"en";
+  applyUiLanguage(APP_SETTINGS.ui_language||"en");
   applyThemeUI(APP_SETTINGS.run_mode==="online" ? "onlinedark" : (APP_SETTINGS.theme||"notebooklm"));
   applyAgenticUI(APP_SETTINGS.agentic_mode!=="off");
   document.getElementById("onlineProvider").value=APP_SETTINGS.online_provider||"gemini";
@@ -630,14 +838,14 @@ function loadSettings(){
   document.getElementById("openaiModel").value=APP_SETTINGS.openai_model||"gpt-6-luna";
   updateProviderRows(); applyRunModeUI(APP_SETTINGS.run_mode||"offline");
   const k=[]; if(APP_SETTINGS.has_gemini_key) k.push("Gemini Saved"); if(APP_SETTINGS.has_openai_key) k.push("OpenAI Saved");
-  document.getElementById("keyStatus").textContent=k.join(" | ")||"No cloud keys saved";
+  document.getElementById("keyStatus").textContent=k.join(" | ")||uiText("No cloud keys saved");
 }
 function saveSettingObj(obj){ Object.assign(APP_SETTINGS,obj); EthioNative.saveSettings(JSON.stringify(obj)); }
 function applyAgenticUI(on){
-  document.getElementById("agentPill").textContent=on?"Agent: ON":"Agent: OFF";
+  document.getElementById("agentPill").textContent=uiText(on?"Agent: ON":"Agent: OFF");
   document.getElementById("agentPill").className=on?"pill agent-on":"pill";
   document.getElementById("plusBtn").classList.toggle("agent-active",on);
-  document.getElementById("plusAgentBadge").textContent=on?"ON":"OFF";
+  document.getElementById("plusAgentBadge").textContent=uiText(on?"ON":"OFF");
 }
 function toggleAgentic(){ const n=APP_SETTINGS.agentic_mode==="off"?"on":"off"; applyAgenticUI(n==="on"); saveSettingObj({agentic_mode:n}); }
 function toggleAgenticFromMenu(){ toggleAgentic(); closePlusMenu(); }
@@ -652,7 +860,7 @@ function applyRunModeUI(m){
   const on=m==="online";
   document.getElementById("tabOffline").classList.toggle("active",!on); document.getElementById("tabOnline").classList.toggle("active",on);
   document.getElementById("offlinePanel").style.display=on?"none":"block"; document.getElementById("onlinePanel").style.display=on?"block":"none";
-  const b=document.getElementById("modeBadge"); b.className=on?"pill online":"pill offline"; b.textContent=on?"ONLINE":"OFFLINE";
+  const b=document.getElementById("modeBadge"); b.className=on?"pill online":"pill offline"; b.textContent=uiText(on?"ONLINE":"OFFLINE");
 }
 function setRunMode(m){
   const u={run_mode:m};
@@ -672,13 +880,13 @@ function refreshTranslator(){
   const st=document.getElementById("trStatus"), bg=document.getElementById("trBadge"), card=document.getElementById("trCardBtn"), bw=document.getElementById("trBarWrap"), bar=document.getElementById("trBar");
   trBusy=!!tr.downloading; trReady=!!tr.downloaded;
   if(tr.downloading){
-    const p=tr.progress; st.textContent=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - Tap to pause"; st.style.color="var(--title-blue)";
+    const p=tr.progress; st.textContent=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - "+uiText("Tap to pause"); st.style.color="var(--title-blue)";
     bg.textContent=p.pct+"%"; bg.className="mc-badge wait"; card.classList.add("is-dl"); bw.style.display="block"; bar.style.width=p.pct+"%";
     return true;
   }
   card.classList.remove("is-dl"); bw.style.display="none";
-  if(tr.downloaded){ st.textContent="Ready Offline - Tap to open Translator"; st.style.color="var(--accent2)"; bg.textContent="READY"; bg.className="mc-badge active"; return false; }
-  st.textContent=tr.error||"Tap card to download 628 MB"; st.style.color=tr.error?"var(--danger-ink)":"var(--muted)"; bg.textContent="Get 628 MB"; bg.className="mc-badge get";
+  if(tr.downloaded){ st.textContent=uiText("Ready Offline - Tap to open Translator"); st.style.color="var(--accent2)"; bg.textContent=uiText("READY"); bg.className="mc-badge active"; return false; }
+  st.textContent=tr.error||uiText("Tap card to download 628 MB"); st.style.color=tr.error?"var(--danger-ink)":"var(--muted)"; bg.textContent=uiText("Get")+" 628 MB"; bg.className="mc-badge get";
   return false;
 }
 function clickLanguageBridge(){ if(trBusy){ EthioNative.cancelTranslator(); setTimeout(refreshModelsAndStatus,150); return; } if(trReady){ openTranslatorPanel(); return; } EthioNative.downloadTranslator(); setTimeout(refreshModelsAndStatus,150); }
@@ -688,13 +896,13 @@ function refreshOcr(){
   const st=document.getElementById("ocrStatus"), bg=document.getElementById("ocrBadge"), card=document.getElementById("ocrCardBtn"), bw=document.getElementById("ocrBarWrap"), bar=document.getElementById("ocrBar");
   ocrBusy=!!oc.downloading; ocrReady=!!oc.downloaded;
   if(oc.downloading){
-    const p=oc.progress; st.textContent=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - Tap to pause"; st.style.color="var(--title-blue)";
+    const p=oc.progress; st.textContent=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - "+uiText("Tap to pause"); st.style.color="var(--title-blue)";
     bg.textContent=p.pct+"%"; bg.className="mc-badge wait"; card.classList.add("is-dl"); bw.style.display="block"; bar.style.width=p.pct+"%";
     return true;
   }
   card.classList.remove("is-dl"); bw.style.display="none";
-  if(oc.downloaded){ st.textContent="Ready Offline - RapidOCR ONNX active"; st.style.color="var(--accent2)"; bg.textContent="READY"; bg.className="mc-badge active"; return false; }
-  st.textContent=oc.error||"Tap card to download (~10 MB)"; st.style.color=oc.error?"var(--danger-ink)":"var(--muted)"; bg.textContent="Get 10 MB"; bg.className="mc-badge get";
+  if(oc.downloaded){ st.textContent=uiText("Ready Offline - RapidOCR ONNX active"); st.style.color="var(--accent2)"; bg.textContent=uiText("READY"); bg.className="mc-badge active"; return false; }
+  st.textContent=oc.error||uiText("Tap card to download (~10 MB)"); st.style.color=oc.error?"var(--danger-ink)":"var(--muted)"; bg.textContent=uiText("Get")+" 10 MB"; bg.className="mc-badge get";
   return false;
 }
 function clickRapidOcr(){ if(ocrBusy){ EthioNative.cancelOcr(); setTimeout(refreshModelsAndStatus,150); return; } if(ocrReady){ openVisionModal(); return; } EthioNative.downloadOcr(); setTimeout(refreshModelsAndStatus,150); }
@@ -702,10 +910,10 @@ function clickRapidOcr(){ if(ocrBusy){ EthioNative.cancelOcr(); setTimeout(refre
 let dlPollTimer = null;
 function refreshModelsAndStatus(){
   const st=JSON.parse(EthioNative.getStatus()), md=JSON.parse(EthioNative.getModels());
-  document.getElementById("pagesDrawerBadge").textContent=st.pages_indexed+" Pages";
+  document.getElementById("pagesDrawerBadge").textContent=st.pages_indexed+" "+uiText("Pages");
   document.getElementById("modelErr").textContent=md.error||"";
   if(st.run_mode==="offline"){
-    document.getElementById("modeBadge").textContent=st.ai_ready ? ("OFFLINE: "+st.model_name.replace(/^\d+\.\s*/,"").split(" - ")[0]) : "OFFLINE";
+    document.getElementById("modeBadge").textContent=st.ai_ready ? (uiText("OFFLINE")+": "+st.model_name.replace(/^\d+\.\s*/,"").split(" - ")[0]) : uiText("OFFLINE");
   }
   const ml=document.getElementById("modelsList"); ml.innerHTML="";
   const tierCls=["t-fast","t-think","t-bal","t-pro"];
@@ -713,12 +921,12 @@ function refreshModelsAndStatus(){
     const btn=document.createElement("button");
     btn.className="model-card-btn "+(tierCls[idx%4])+(m.active?" is-active":m.downloading?" is-dl":"");
     if(m.active) btn.disabled=true;
-    let badgeTxt="Get "+m.size_label, badgeCls="mc-badge get", statusHint="Tap to download";
-    if(m.downloading&&m.progress){ const p=m.progress; badgeTxt=p.pct+"%"; badgeCls="mc-badge wait"; statusHint=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - Tap to pause"; }
-    else if(m.downloading){ badgeTxt="0%"; badgeCls="mc-badge wait"; statusHint="Starting download..."; }
-    else if(m.active){ badgeTxt="ACTIVE"; badgeCls="mc-badge active"; statusHint="Running offline"; }
-    else if(m.cached){ badgeTxt="Tap to Use"; badgeCls="mc-badge ready"; statusHint="Cached locally - tap to activate"; }
-    btn.innerHTML=`<div class="mc-title"><span>${escapeHtml(m.name)}</span><span class="${badgeCls}">${escapeHtml(badgeTxt)}</span></div><div class="mc-sub">${escapeHtml(m.persona)}</div><div class="mc-foot"><span>${m.cached?"Cached":escapeHtml(m.size_label)}</span><span style="color:var(--muted);">${statusHint}</span></div>`+(m.downloading&&m.progress?`<div class="dl-bar"><div style="width:${m.progress.pct}%"></div></div>`:"");
+    let badgeTxt=uiText("Get")+" "+m.size_label, badgeCls="mc-badge get", statusHint=uiText("Tap to download");
+    if(m.downloading&&m.progress){ const p=m.progress; badgeTxt=p.pct+"%"; badgeCls="mc-badge wait"; statusHint=p.downloaded_mb+" / "+p.total_mb+" MB ("+p.speed_kbps+" KB/s) - "+uiText("Tap to pause"); }
+    else if(m.downloading){ badgeTxt="0%"; badgeCls="mc-badge wait"; statusHint=uiText("Starting download..."); }
+    else if(m.active){ badgeTxt=uiText("ACTIVE"); badgeCls="mc-badge active"; statusHint=uiText("Running offline"); }
+    else if(m.cached){ badgeTxt=uiText("Tap to Use"); badgeCls="mc-badge ready"; statusHint=uiText("Cached locally - tap to activate"); }
+    btn.innerHTML=`<div class="mc-title"><span>${escapeHtml(m.name)}</span><span class="${badgeCls}">${escapeHtml(badgeTxt)}</span></div><div class="mc-sub">${escapeHtml(m.persona)}</div><div class="mc-foot"><span>${m.cached?uiText("Cached"):escapeHtml(m.size_label)}</span><span style="color:var(--muted);">${statusHint}</span></div>`+(m.downloading&&m.progress?`<div class="dl-bar"><div style="width:${m.progress.pct}%"></div></div>`:"");
     btn.onclick=()=>{ if(m.downloading){ EthioNative.cancelModelDownload(); setTimeout(refreshModelsAndStatus,150); } else { EthioNative.selectModel(m.key); setTimeout(refreshModelsAndStatus,150); } };
     ml.appendChild(btn);
   });
@@ -753,7 +961,7 @@ function quickAsk(t){ closePlusMenu(); switchView("chat"); document.getElementBy
 function setGenerating(flag){
   isGenerating = flag;
   const b = document.getElementById("askBtn");
-  b.textContent = flag ? "Stop" : "Send";
+  b.textContent = uiText(flag ? "Stop" : "Send");
   b.className = flag ? "danger" : "";
 }
 function onSendOrStop(){ if(isGenerating){ EthioNative.stopGeneration(); setGenerating(false); } else sendQuestion(); }
@@ -799,8 +1007,8 @@ function appendMsg(role,text,cites=[],q=""){
   if(role==="ai"){
     for(const c of cites){ const bt=document.createElement("button"); bt.className="cite-btn"; bt.textContent=`${c.book} p.${c.page}`; bt.onclick=()=>showPageProof(c.book_id,c.page); r.appendChild(bt); }
     r.appendChild(makeCopyBtn(text,"Copy"));
-    if(q){ const pn=document.createElement("button"); pn.className="pin-btn"; pn.textContent="+ Pin"; pn.onclick=()=>{ EthioNative.addNote(q,text,"text"); showToast("Pinned to Studio!"); }; r.appendChild(pn); }
-    const trb=document.createElement("button"); trb.className="tr-mini-btn"; trb.textContent="Translate"; trb.onclick=()=>translateTextInStudio(text); r.appendChild(trb);
+    if(q){ const pn=document.createElement("button"); pn.className="pin-btn"; pn.textContent=uiText("+ Pin"); pn.onclick=()=>{ EthioNative.addNote(q,text,"text"); showToast("Pinned to Studio!"); }; r.appendChild(pn); }
+    const trb=document.createElement("button"); trb.className="tr-mini-btn"; trb.textContent=uiText("Translate"); trb.onclick=()=>translateTextInStudio(text); r.appendChild(trb);
   } else {
     r.style.justifyContent="flex-end"; r.appendChild(makeCopyBtn(text,"Copy Prompt"));
   }
@@ -812,9 +1020,9 @@ function appendVisualCard(title, htmlCode){
   const hdr=document.createElement("div"); hdr.className="visual-hdr"; hdr.innerHTML=`<span>Visual: ${escapeHtml(title)}</span>`;
   const bs=document.createElement("div"); bs.style.cssText="display:flex;gap:5px;flex-wrap:wrap;";
   const pre=document.createElement("pre"); pre.className="visual-code"; pre.textContent=htmlCode;
-  const cb=document.createElement("button"); cb.className="ghost"; cb.textContent="Code"; cb.onclick=()=>{ pre.style.display=pre.style.display==="block"?"none":"block"; };
-  const ex=document.createElement("button"); ex.className="ghost"; ex.textContent="Fullscreen"; ex.onclick=()=>showVisualModal(title,htmlCode);
-  const pn=document.createElement("button"); pn.className="gold"; pn.textContent="+ Pin"; pn.onclick=()=>{ EthioNative.addNote("Visual: "+title,htmlCode,"visual"); showToast("Visual pinned!"); };
+  const cb=document.createElement("button"); cb.className="ghost"; cb.textContent=uiText("Code"); cb.onclick=()=>{ pre.style.display=pre.style.display==="block"?"none":"block"; };
+  const ex=document.createElement("button"); ex.className="ghost"; ex.textContent=uiText("Fullscreen"); ex.onclick=()=>showVisualModal(title,htmlCode);
+  const pn=document.createElement("button"); pn.className="gold"; pn.textContent=uiText("+ Pin"); pn.onclick=()=>{ EthioNative.addNote("Visual: "+title,htmlCode,"visual"); showToast("Pinned!"); };
   bs.appendChild(makeCopyBtn(htmlCode,"Copy")); bs.appendChild(cb); bs.appendChild(ex); bs.appendChild(pn); hdr.appendChild(bs);
   const fr=document.createElement("iframe"); fr.className="visual-frame"; fr.setAttribute("sandbox","allow-scripts"); fr.srcdoc=htmlCode;
   card.appendChild(hdr); card.appendChild(fr); card.appendChild(pre); box.appendChild(card); box.scrollTop=box.scrollHeight;
@@ -888,7 +1096,18 @@ window.onNativeEvent = function(ev){
   }
   else if(ev.type==="stream_token"){
     const st=streamStates[ev.reqId];
-    if(st){ st.acc += ev.text; st.bodyEl.innerHTML = renderMarkdown(st.acc) + '<span class="typing-cursor"></span>'; const b=document.getElementById("chatBox"); b.scrollTop=b.scrollHeight; }
+    if(st){
+      st.acc += ev.text;
+      if(!st.renderPending){
+        st.renderPending=true;
+        requestAnimationFrame(()=>{
+          st.renderPending=false;
+          if(streamStates[ev.reqId]!==st) return;
+          st.bodyEl.innerHTML=renderMarkdown(st.acc)+'<span class="typing-cursor"></span>';
+          const b=document.getElementById("chatBox"); b.scrollTop=b.scrollHeight;
+        });
+      }
+    }
   }
   else if(ev.type==="stream_error"){
     setGenerating(false);
@@ -901,8 +1120,8 @@ window.onNativeEvent = function(ev){
     const row=document.createElement("div"); row.className="cite-row";
     for(const c of (ev.citations||[])){ const bt=document.createElement("button"); bt.className="cite-btn"; bt.textContent=`${c.book} p.${c.page}`; bt.onclick=()=>showPageProof(c.book_id,c.page); row.appendChild(bt); }
     row.appendChild(makeCopyBtn(fa,"Copy"));
-    const pn=document.createElement("button"); pn.className="pin-btn"; pn.textContent="+ Pin"; pn.onclick=()=>{ EthioNative.addNote(st.q,fa,"text"); showToast("Pinned!"); }; row.appendChild(pn);
-    const trb=document.createElement("button"); trb.className="tr-mini-btn"; trb.textContent="Translate"; trb.onclick=()=>translateTextInStudio(fa); row.appendChild(trb);
+    const pn=document.createElement("button"); pn.className="pin-btn"; pn.textContent=uiText("+ Pin"); pn.onclick=()=>{ EthioNative.addNote(st.q,fa,"text"); showToast("Pinned!"); }; row.appendChild(pn);
+    const trb=document.createElement("button"); trb.className="tr-mini-btn"; trb.textContent=uiText("Translate"); trb.onclick=()=>translateTextInStudio(fa); row.appendChild(trb);
     if(ev.meta){ const sp=document.createElement("span"); sp.style.cssText="font-size:11px;color:var(--muted);margin-left:4px;font-family:var(--body-font);"; sp.textContent=ev.meta; row.appendChild(sp); }
     st.msgDiv.appendChild(row); document.getElementById("chatBox").scrollTop=document.getElementById("chatBox").scrollHeight;
     delete streamStates[ev.reqId];
@@ -919,7 +1138,7 @@ window.onNativeEvent = function(ev){
   }
   else if(ev.type==="translate_done"){
     const st=translateStates[ev.reqId]; if(!st) return;
-    st.btn.disabled=false; st.btn.textContent="Translate Now";
+    st.btn.disabled=false; st.btn.textContent=uiText("Translate Now");
     if(ev.error) st.outEl.innerHTML='<span style="color:var(--danger-ink);font-weight:700;">'+escapeHtml(ev.error)+'</span>';
     else { lastTranslatedText=ev.translated||""; st.outEl.innerHTML=renderMarkdown(lastTranslatedText); }
     delete translateStates[ev.reqId];

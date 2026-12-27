@@ -21,6 +21,7 @@ class EthioDb(context: Context) : SQLiteOpenHelper(context, "ethio_study.db", nu
         val DEFAULT_SETTINGS = linkedMapOf(
             "theme" to "notebooklm",
             "offline_theme" to "notebooklm",
+            "ui_language" to "en",
             "language" to "Amharic (አማርኛ)",
             "run_mode" to "offline",
             "online_provider" to "gemini",

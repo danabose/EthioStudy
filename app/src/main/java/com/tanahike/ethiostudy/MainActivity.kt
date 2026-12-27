@@ -167,9 +167,9 @@ class MainActivity : AppCompatActivity() {
         val recent = chatHistory.takeLast(3).joinToString("\n") { "User: ${it.first}\nAssistant: ${it.second}" }
         val src = hits.take(4).joinToString("\n\n") { "<source book='${it.bookTitle}' page='${it.pageNum}'>\n${it.content.take(1100)}\n</source>" }
         val sysP = buildString {
-            append("You are EthioStudy Pro built by Daniel Aschalew (Tanahike School).\n")
+            append("You are Hakim, the AI assistant in EthioStudy Pro. Your name is Hakim.\n")
             append("$langRule\n")
-            append("Think BOTH from the uploaded textbook excerpts AND independently using your own reasoning, general knowledge, and clear examples.\n")
+            append("Give a concise, useful answer using the uploaded textbook excerpts and your own reasoning, general knowledge, and clear examples. Prioritize the key points.\n")
             append("ALWAYS structure your output cleanly using:\n")
             append("- '### Overview', '### Detailed Explanation', and '### Key Takeaways' headings.\n")
             append("- **bold:** key terms followed by a clear short sentence.\n")
@@ -449,7 +449,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val t0 = System.nanoTime()
-                val (ans, count) = llama.generateStream(sysP, nq, 580, 0.25f) { tok ->
+                val (ans, count) = llama.generateStream(sysP, nq, 320, 0.25f) { tok ->
                     emitEvent(JSONObject().put("type", "stream_token").put("reqId", reqId).put("text", tok))
                 }
                 val secs = ((System.nanoTime() - t0) / 1e9).coerceAtLeast(0.1)
@@ -467,7 +467,7 @@ class MainActivity : AppCompatActivity() {
                     val comma = dataUrl.indexOf(',')
                     val mime = if (comma > 0 && dataUrl.startsWith("data:")) dataUrl.substring(5, comma).substringBefore(';') else "image/jpeg"
                     val b64 = if (comma > 0) dataUrl.substring(comma + 1) else dataUrl
-                    val sysP = "You are EthioStudy Pro (Daniel Aschalew, Tanahike School). Explain this textbook page clearly using ### Overview, ### Detailed Explanation, and ### Key Takeaways with **bold:** terms."
+                    val sysP = "You are Hakim, the AI assistant in EthioStudy Pro. Explain this textbook page clearly using ### Overview, ### Detailed Explanation, and ### Key Takeaways with **bold:** terms."
 
                     if (s["run_mode"] == "online") {
                         val ans = if (s["online_provider"] == "gemini") {
