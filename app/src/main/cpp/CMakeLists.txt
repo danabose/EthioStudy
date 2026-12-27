@@ -27,6 +27,7 @@ target_include_directories(ethiostudy_llama PRIVATE
 
 target_link_libraries(ethiostudy_llama PRIVATE
     llama
+    ggml
     log
     android
 )
