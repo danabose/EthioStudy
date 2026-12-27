@@ -25,10 +25,10 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0 ndk;27.2.12479018 cmake;3.31.6"
 
-      - name: Fetch llama.cpp
+      - name: Fetch pinned stable llama.cpp (b4350)
         run: |
           rm -rf app/src/main/cpp/llama.cpp
-          git clone --depth 1 --recurse-submodules https://github.com/ggml-org/llama.cpp.git app/src/main/cpp/llama.cpp
+          git clone --depth 1 --branch b4350 https://github.com/ggml-org/llama.cpp.git app/src/main/cpp/llama.cpp
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
